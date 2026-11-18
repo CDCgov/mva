@@ -1,0 +1,62 @@
+{
+    "RSV":
+        { "taxid": 3049954,
+          "pct": 0.1,
+          "raw": 100,
+          "comment": "Orthopneumovirus hominis species"
+        },
+    "SARS-CoV-2":
+        { "taxid": 2509511,
+          "pct": 0.1,
+          "raw": 100,
+          "comment": "Sarbecovirus subgenus to include SC2"
+        },
+    "HMPV":
+        { "taxid": 3048148,
+          "pct": 0.1,
+          "raw": 100,
+          "comment": "Metapneumovirus hominis species, includes A and B"
+        },
+    "ADV":
+        { "taxid": 10509,
+          "pct": 5.0,
+          "raw": 100,
+          "comment": "Mastadenovirus genus as the taxon"
+        },
+    "ADV_A":
+        { "taxid": 129875,
+          "pct": 5.0,
+          "raw": 100,
+          "comment": "Human mastadenovirus A species"
+        },
+    "ADV_B":
+        { "taxid": 108098,
+          "pct": 5.0,
+          "raw": 100,
+          "comment": "Human mastadenovirus B species"
+        },
+    "ADV_C":
+        { "taxid": 129951,
+          "pct": 5.0,
+          "raw": 100,
+          "comment": "Human mastadenovirus C species"
+        },
+    "ADV_D":
+        { "taxid": 130310,
+          "pct": 5.0,
+          "raw": 100,
+          "comment": "Human mastadenovirus D species"
+        },
+    "ADV_E":
+        { "taxid": 130308,
+          "pct": 5.0,
+          "raw": 100,
+          "comment": "Human mastadenovirus E species"
+        },
+    "ADV_F":
+        { "taxid": 130309,
+          "pct": 5.0,
+          "raw": 100,
+          "comment": "Human mastadenovirus F species"
+        }
+}

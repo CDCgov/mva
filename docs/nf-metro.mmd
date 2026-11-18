@@ -1,0 +1,107 @@
+%%metro title: CDC MVA Assay Presets
+%%metro style: nfcore
+%%metro files: reads_in | FASTQ | Samplesheet reads
+%%metro file: report_out | HTML | MultiQC report
+%%metro dir: assemblies_out | IRMA | Assembly outputs
+%%metro line: ilmn_multi | Illumina Molecular Loop multi-pathogen | #2db572
+%%metro line: sc2_artic | Illumina SC2 ARTIC v5.3.2 | #0570b0
+%%metro line: mers_primal | Illumina MERS CDC Primal | #e76f00
+%%metro line: sc2_ont | Nanopore SC2 Gapfill | #d1495b
+%%metro line: sc2_pacbio | PacBio SC2 Molecular Loop | #7b61a8
+
+graph LR
+    subgraph input_qc [Input and organism setup]
+        reads_in[ ]
+        init[Pipeline initialization]
+        validate[Validate parameters and samplesheet]
+        assign[Assign organisms]
+        organism[Select organism]
+        rawqc[FASTQC]
+        expand[Expand by organism]
+        reads_in -->|ilmn_multi,sc2_artic,mers_primal,sc2_ont,sc2_pacbio| init
+        init -->|ilmn_multi,sc2_artic,mers_primal,sc2_ont,sc2_pacbio| validate
+        validate -->|ilmn_multi| assign
+        validate -->|sc2_artic,mers_primal,sc2_ont,sc2_pacbio| organism
+        assign -->|ilmn_multi| rawqc
+        organism -->|sc2_artic,mers_primal,sc2_ont,sc2_pacbio| rawqc
+        rawqc -->|ilmn_multi,sc2_artic,mers_primal,sc2_ont,sc2_pacbio| expand
+    end
+
+    subgraph ilmn_workflows [Illumina assay paths]
+        il_fastp30[FASTP Q30]
+        il_fastp[FASTP]
+        il_bbduk[BBDUK primer trimming]
+        il_seqtk[SEQTK subsampling]
+        il_irma[IRMA assembly]
+        il_bams[PROCESS_BAMS]
+        il_amplicov[AMPLICOV coverage]
+        il_outputs[Illumina outputs]
+        il_fastp30 -->|ilmn_multi| il_seqtk
+        il_fastp -->|sc2_artic,mers_primal| il_bbduk
+        il_bbduk -->|mers_primal| il_seqtk
+        il_bbduk -->|sc2_artic| il_irma
+        il_seqtk -->|ilmn_multi,mers_primal,sc2_pacbio| il_irma
+        il_irma -->|ilmn_multi,sc2_artic,mers_primal| il_bams
+        il_bams -->|sc2_artic,mers_primal| il_amplicov
+        il_bams -->|ilmn_multi| il_outputs
+        il_amplicov -->|sc2_artic,mers_primal| il_outputs
+    end
+
+    subgraph nanopore [Nanopore assay path]
+        np_bbduk[BBDUK barcode trimming]
+        np_fastp[FASTP]
+        np_seqtk[SEQTK subsampling]
+        np_irma[IRMA assembly]
+        np_bams[PROCESS_BAMS]
+        np_amplicov[AMPLICOV coverage]
+        np_outputs[Nanopore outputs]
+        np_bbduk -->|sc2_ont| np_fastp
+        np_fastp -->|sc2_ont| np_seqtk
+        np_seqtk -->|sc2_ont| np_irma
+        np_irma -->|sc2_ont| np_bams
+        np_bams -->|sc2_ont| np_amplicov
+        np_amplicov -->|sc2_ont| np_outputs
+    end
+
+    subgraph pacbio_workflow [PacBio assay path]
+        pb_fastp30[FASTP Q30]
+        pb_seqtk[SEQTK subsampling]
+        pb_irma[IRMA assembly]
+        pb_sort[SAMTOOLS_SORT]
+        pb_outputs[PacBio outputs]
+        pb_fastp30 -->|sc2_pacbio| pb_seqtk
+        pb_seqtk -->|sc2_pacbio| pb_irma
+        pb_irma -->|sc2_pacbio| pb_sort
+        pb_sort -->|sc2_pacbio| pb_outputs
+    end
+
+    subgraph reporting [MiniQC and reporting]
+        merge[Collect platform outputs]
+        genome[MINIQC_GENOME_LENGTH]
+        coverage[MINIQC_COVERAGE]
+        outcome[MINIQC_OUTCOME]
+        classify[VIRUS_CLASSIFY]
+        hadoop[HADOOP_PROCESS and HADOOP_CONCAT]
+        multiqc[MULTIQC]
+        report_out[ ]
+        assemblies_out[ ]
+        complete[Pipeline completion]
+        merge -->|ilmn_multi,sc2_artic,mers_primal,sc2_ont,sc2_pacbio| genome
+        genome -->|ilmn_multi,sc2_artic,mers_primal,sc2_ont,sc2_pacbio| coverage
+        merge -->|ilmn_multi,sc2_artic,mers_primal,sc2_ont,sc2_pacbio| outcome
+        merge -->|ilmn_multi,sc2_artic,mers_primal,sc2_ont,sc2_pacbio| multiqc
+        genome -->|ilmn_multi,sc2_artic,mers_primal,sc2_ont,sc2_pacbio| multiqc
+        coverage -->|ilmn_multi,sc2_artic,mers_primal,sc2_ont,sc2_pacbio| multiqc
+        outcome -->|ilmn_multi,sc2_artic,mers_primal,sc2_ont,sc2_pacbio| multiqc
+        multiqc -->|ilmn_multi,sc2_artic,mers_primal,sc2_ont,sc2_pacbio| report_out
+        merge -->|ilmn_multi,sc2_artic,mers_primal,sc2_ont,sc2_pacbio| assemblies_out
+        multiqc -->|ilmn_multi,sc2_artic,mers_primal,sc2_ont,sc2_pacbio| complete
+    end
+
+    expand -->|ilmn_multi| il_fastp30
+    expand -->|sc2_artic,mers_primal| il_fastp
+    expand -->|sc2_ont| np_bbduk
+    expand -->|sc2_pacbio| pb_fastp30
+    il_outputs -->|ilmn_multi,sc2_artic,mers_primal| merge
+    np_outputs -->|sc2_ont| merge
+    pb_outputs -->|sc2_pacbio| merge

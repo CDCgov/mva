@@ -1,0 +1,46 @@
+# --- Identity / submission host ---
+SVC_USER="svc_corvd_lab"
+HEAD_NODE="rosalind.biotech.cdc.gov"
+
+# --- Logging / audit ---
+# Wrapper (prep) audit log (runs as the interactive user)
+LOGFILE="/scicomp/groups-pure/covlab/logs/mva-submit/${HEAD_NODE}_submission.log"
+
+# --- UGE defaults ---
+QUEUE="all.q"
+VMEM="64G"
+
+REMOTE_QSUB="qsub"
+
+
+# --- Nextflow / environment policy ---
+# Module name/version to load on compute node
+NEXTFLOW_MODULE="nextflow/25.10.4"
+
+# Institutional Nextflow config
+INSTCONFIG="/scicomp/groups-pure/covlab/apps/nf-config/bird.config"
+
+# Nextflow profile(s) to apply by default
+NF_PROFILE="rosalind,singularity"
+
+
+# Nextflow runtime defaults
+NXF_JVM_ARGS="-Xms2G -Xmx16G"
+NXF_ANSI_LOG="false"
+
+# --- Storage policy ---
+# Persistent, shared cache root (one subdir per service account)
+NXF_CACHE_ROOT="/scicomp/groups/covlab/data-processed/.nextflow-cache"
+
+# Scratch work root for the service account (per-job subdir created under this)
+# Note: hardcoding svc user here is OK and avoids ambiguity
+NXF_WORK_ROOT="/scicomp/scratch/svc_corvd_lab/nextflow/work"
+
+# --- Optional observability artifacts (written under ${RUNDIR}/logs) ---
+WITH_TRACE="true"
+WITH_REPORT="true"
+WITH_TIMELINE="true"
+
+# --- Permissions policy ---
+# Ensures group-read/write where group perms allow it
+UMASK="002"

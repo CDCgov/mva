@@ -1,0 +1,31 @@
+nextflow_process {
+
+    name "Test Process IRMA"
+    script "../assemble.nf"
+    process "IRMA_ASSEMBLE"
+
+    test("Test Process IRMA_ASSEMBLE") {
+        config "./nextflow.config"
+        when {
+            process {
+                """
+                input[0] = Channel.of([
+                    [ id:'CAMC-13E7537'],
+                    [file('${projectDir}/test_data/CAMC-13E7537_TRIM_Round2_1.fastq.gz', checkIfExists: true),
+                     file('${projectDir}/test_data/CAMC-13E7537_TRIM_Round2_2.fastq.gz', checkIfExists: true)]
+                ])
+                input[1] = Channel.of('CoV')
+                input[2] = []
+                input[3] = Channel.value(tuple([], []))
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assert process.trace.tasks().size() == 1
+        }
+
+    }
+
+}

@@ -1,0 +1,7 @@
+---
+primer_fasta: "assets/primers/MERS/cdcprimal/241201/mers-cdcprimal-241201.fasta"
+sequencer_fasta: "assets/adapters/ont-native-barcode-SQK-NBD11496.fasta"
+primer_bedpe: "assets/primers/MERS/cdcprimal/241201/mers-cdcprimal-241201.bedpe"
+organism: "MERS-CoV"
+platform: "nanopore"
+subsample: 1000000

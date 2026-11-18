@@ -1,0 +1,7 @@
+name: bioframe
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  - bioconda::bioframe==0.7.0

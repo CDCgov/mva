@@ -1,0 +1,6 @@
+---
+primer_fasta: "assets/primers/MERS/cdcprimal/241201/mers-cdcprimal-241201.fasta"
+primer_bedpe: "assets/primers/MERS/cdcprimal/241201/mers-cdcprimal-241201.bedpe"
+organism: "MERS-CoV"
+platform: "illumina"
+subsample: 1000000

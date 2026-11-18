@@ -1,0 +1,5 @@
+---
+amplificationtype: "molloop"
+organism: "SARS-CoV-2"
+platform: "pacbio"
+subsample: 1000000

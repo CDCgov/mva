@@ -1,0 +1,187 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema",
+    "$id": "https://raw.githubusercontent.com/cdcgov/mva/master/assets/schema_input.json",
+    "title": "cdcgov/mva pipeline - params.input schema",
+    "description": "Schema for the file provided with params.input",
+    "type": "array",
+    "additionalProperties": true,
+    "items": {
+        "type": "object",
+        "properties": {
+            "sample": {
+                "type": "string",
+                "pattern": "^\\S+$",
+                "errorMessage": "Sample name must be provided and cannot contain spaces",
+                "meta": [
+                    "id"
+                ]
+            },
+            "fastq_1": {
+                "type": "string",
+                "format": "file-path",
+                "exists": true,
+                "pattern": "^\\S+\\.f(ast)?q\\.gz$",
+                "errorMessage": "FastQ file for reads 1 must be provided, cannot contain spaces and must have extension '.fq.gz' or '.fastq.gz'"
+            },
+            "fastq_2": {
+                "type": "string",
+                "format": "file-path",
+                "exists": true,
+                "pattern": "^\\S+\\.f(ast)?q\\.gz$",
+                "errorMessage": "FastQ file for reads 2 cannot contain spaces and must have extension '.fq.gz' or '.fastq.gz'"
+            },
+            "organism": {
+                "type": "string",
+                "pattern": "(?i)^(SARS-CoV-2|MERS-CoV|RSV|HMPV|AdV|Multipathogen)$",
+                "errorMessage": "Samplesheet organism not recognized!",
+                "meta": [
+                    "organism"
+                ]
+            },
+            "machine": {
+                "type": "string",
+                "errorMessage": "machine not found",
+                "meta": [
+                    "machine"
+                ]
+            },
+            "runid": {
+                "type": "string",
+                "errorMessage": "runid not found",
+                "meta": [
+                    "runid"
+                ]
+            },
+            "clarityid": {
+                "type": "string",
+                "errorMessage": "clarityid invalid",
+                "meta": [
+                    "clarityid"
+                ]
+            },
+            "csid": {
+                "type": "string",
+                "errorMessage": "CSID not found",
+                "meta": [
+                    "csid"
+                ]
+            },
+            "cuid": {
+                "type": "string",
+                "errorMessage": "CUID not found",
+                "meta": [
+                    "cuid"
+                ]
+            },
+            "artifactid": {
+                "type": "string",
+                "errorMessage": "artifactid invalid",
+                "meta": [
+                    "artifactid"
+                ]
+            },
+            "library": {
+                "type": "string",
+                "errorMessage": "Library not found",
+                "meta": [
+                    "library"
+                ]
+            },
+            "lane": {
+                "type": "string",
+                "errorMessage": "lane not found",
+                "meta": [
+                    "lane"
+                ]
+            },
+            "Sample_ID": {
+                "type": "string",
+                "errorMessage": "Sample_ID not found",
+                "meta": [
+                    "Sample_ID"
+                ]
+            },
+            "Sample_Name": {
+                "type": "string",
+                "errorMessage": "Sample_Name not found",
+                "meta": [
+                    "Sample_Name"
+                ]
+            },
+            "Sample_Plate": {
+                "type": "string",
+                "errorMessage": "Sample_Plate not found",
+                "meta": [
+                    "Sample_Plate"
+                ]
+            },
+            "Sample_Well": {
+                "type": "string",
+                "errorMessage": "Sample_Well not found",
+                "meta": [
+                    "Sample_Well"
+                ]
+            },
+            "sample_well_row": {
+                "type": "string",
+                "errorMessage": "sample_well_row not found",
+                "meta": [
+                    "sample_well_row"
+                ]
+            },
+            "sample_well_col": {
+                "type": "string",
+                "errorMessage": "sample_well_col not found",
+                "meta": [
+                    "sample_well_col"
+                ]
+            },
+            "Sample_Project": {
+                "type": "string",
+                "errorMessage": "Sample_Project not found",
+                "meta": [
+                    "Sample_Project"
+                ]
+            },
+            "index": {
+                "type": "string",
+                "errorMessage": "index not found",
+                "meta": [
+                    "index"
+                ]
+            },
+            "I7_Index_ID": {
+                "type": "string",
+                "errorMessage": "I7_Index_ID not found",
+                "meta": [
+                    "I7_Index_ID"
+                ]
+            },
+            "index2": {
+                "type": "string",
+                "errorMessage": "index2 not found",
+                "meta": [
+                    "index2"
+                ]
+            },
+            "I5_Index_ID": {
+                "type": "string",
+                "errorMessage": "I5_Index_ID not found",
+                "meta": [
+                    "I5_Index_ID"
+                ]
+            },
+            "project_name": {
+                "type": "string",
+                "errorMessage": "project_name not found",
+                "meta": [
+                    "project_name"
+                ]
+            }
+        },
+        "required": [
+            "sample",
+            "fastq_1"
+        ]
+    }
+}

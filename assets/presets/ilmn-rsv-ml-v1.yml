@@ -1,0 +1,5 @@
+---
+organism: "RSV"
+platform: "illumina"
+amplificationtype: "molloop"
+subsample: 1000000

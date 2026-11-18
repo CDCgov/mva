@@ -1,0 +1,33 @@
+nextflow_process {
+
+    name "Test Process AMPLICOV"
+    script "../amplicov.nf"
+    process "AMPLICOV"
+
+    test("Test Process AMPLICOV") {
+        config "./nextflow.config"
+        when {
+            process {
+                """
+                input[0] = Channel.of([
+                    [ id:'test', single_end:false ], // meta map
+                    file("${projectDir}/test_files/CAMC-13E7537.bam", checkIfExists: true)
+                ])
+                input[1] = Channel.of([
+                    [ id:'test', single_end:false ], // meta map
+                    "SARS-CoV-2"])
+                input[2] = Channel.of([
+                    file('${projectDir}/test_files/swift_211206.bedpe', checkIfExists: true)
+                ])
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assert process.trace.tasks().size() == 1
+        }
+
+    }
+
+}

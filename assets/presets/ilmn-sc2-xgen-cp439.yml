@@ -1,0 +1,5 @@
+---
+    primer_fasta : "assets/primers/SARS-CoV-2/xgen/cp439/sc2-xgen-cp439.fasta"
+    primer_bedpe : "assets/primers/SARS-CoV-2/xgen/cp439/sc2-xgen-cp439.bedpe"
+    organism : 'SARS-CoV-2'
+    platform : 'illumina'

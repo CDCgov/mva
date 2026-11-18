@@ -1,0 +1,6 @@
+---
+primer_fasta: "assets/primers/SARS-CoV-2/artic/v5.3.2/sc2-artic-v5.3.2.fasta"
+primer_bedpe: "assets/primers/SARS-CoV-2/artic/v5.3.2/sc2-artic-v5.3.2.primer.bedpe"
+organism: "SARS-CoV-2"
+platform: "illumina"
+subsample: 0

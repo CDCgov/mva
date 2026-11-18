@@ -1,0 +1,7 @@
+---
+the file name should be like select: ilmn, ont, pb, eb as the platform value
+primer_fasta: "assets/primers/RSV/cdc8amp/v1/rsv-cdc8amp-v1.fasta"
+primer_bedpe: "assets/primers/RSV/cdc8amp/v1/rsv-cdc8amp-v1.bedpe"
+organism: "RSV"
+platform: "illumina"
+subsample: 1000000

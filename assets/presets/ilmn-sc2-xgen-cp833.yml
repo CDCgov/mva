@@ -1,0 +1,6 @@
+---
+primer_fasta: "assets/primers/SARS-CoV-2/xgen/cp833/sc2-xgen-cp833.fasta"
+primer_bedpe: "assets/primers/SARS-CoV-2/xgen/cp833/sc2-xgen-cp833.bedpe"
+organism: "SARS-CoV-2"
+platform: "illumina"
+subsample: 1000000

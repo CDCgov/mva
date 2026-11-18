@@ -1,0 +1,8 @@
+---
+multiorg: true
+assign_org_conf: "assets/assign_org_conf_v1.json"
+coinfectionboost: true
+platform: "illumina"
+amplificationtype: "molloop"
+subsample: 1000000
+irma_custom_modules: "assets/custom_irma_modules/d755c1f59d892f8ae2f1769f9b43924c072826b9.tar.gz"

@@ -1,0 +1,4 @@
+sample,fastq_1,fastq_2
+TEST_SAMPLE_001,/absolute/path/to/fastq/TEST_SAMPLE_001_R1.fastq.gz,/absolute/path/to/fastq/TEST_SAMPLE_001_R2.fastq.gz
+TEST_POSITIVE_CONTROL,/absolute/path/to/fastq/TEST_POSITIVE_CONTROL_R1.fastq.gz,/absolute/path/to/fastq/TEST_POSITIVE_CONTROL_R2.fastq.gz
+TEST_NTC,/absolute/path/to/fastq/TEST_NTC_R1.fastq.gz,/absolute/path/to/fastq/TEST_NTC_R2.fastq.gz

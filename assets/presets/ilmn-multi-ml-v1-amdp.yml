@@ -1,0 +1,8 @@
+---
+multiorg: true
+assign_org_conf: "assets/assign_org_conf_v1.json"
+coinfectionboost: true
+platform: "illumina"
+amplificationtype: "molloop"
+subsample: 1000000
+irma_dev: "ghcr.io/cdcent/corvd-irma-dev/irma-dev:bird-dev-0f70ebfa"

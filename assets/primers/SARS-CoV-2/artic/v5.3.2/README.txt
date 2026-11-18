@@ -1,0 +1,2 @@
+These primers were used by the travelers genomic surveillance group for SARS-CoV-2 sequencing and data processing. 
+Primers were downloaded from artic-network's github: https://github.com/artic-network/primer-schemes/tree/master/nCoV-2019/V5.3.2

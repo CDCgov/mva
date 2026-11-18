@@ -1,0 +1,6 @@
+---
+multiorg: true
+assign_org_conf: "assets/assign_org_conf_v1.json"
+platform: "illumina"
+amplificationtype: "molloop"
+subsample: 0

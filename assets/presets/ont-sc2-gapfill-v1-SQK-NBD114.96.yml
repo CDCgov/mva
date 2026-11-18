@@ -1,0 +1,7 @@
+---
+primer_fasta: "assets/primers/SARS-CoV-2/gapfill/cdc_SC2_gapfill.fna"
+sequencer_fasta: "assets/adapters/ont-native-barcode-SQK-NBD11496.fasta"
+primer_bedpe: "assets/primers/SARS-CoV-2/gapfill/cdc_SC2_gapfill.bedpe"
+organism: "SARS-CoV-2"
+platform: "nanopore"
+subsample: 1000000

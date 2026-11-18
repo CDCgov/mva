@@ -1,0 +1,32 @@
+{
+    "RSV":
+        { "taxid": 3049954,
+          "pct": 0.1,
+          "raw": 100,
+          "comment": "Orthopneumovirus hominis species"
+        },
+    "CoV":
+        { "taxid": 694002,
+          "pct": 0.1,
+          "raw": 100,
+          "comment": "Betacoronavirus genus to include SC2 and MERS-CoV"
+        },
+    "HMPV":
+        { "taxid": 3048148,
+          "pct": 0.1,
+          "raw": 100,
+          "comment": "Metapneumovirus hominis species, includes A and B"
+        },
+    "ADV":
+        { "taxid": 10509,
+          "pct": 0.1,
+          "raw": 100,
+          "comment": "Mastadenovirus genus as the taxon"
+        },
+    "MERS-CoV":
+        { "taxid": 2509494,
+          "pct": 0.1,
+          "raw": 100,
+          "comment": "Merbecovirus subgenus to include MERS-CoV"
+        },
+}

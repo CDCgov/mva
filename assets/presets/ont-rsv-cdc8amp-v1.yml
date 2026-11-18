@@ -1,0 +1,6 @@
+---
+primer_fasta: "assets/primers/RSV/cdc8amp/v1/rsv-cdc8amp-v1.fasta"
+primer_bedpe: "assets/primers/RSV/cdc8amp/v1/rsv-cdc8amp-v1.bedpe"
+organism: "RSV"
+platform: "nanopore"
+subsample: 1000000

@@ -1,0 +1,6 @@
+---
+primer_fasta: "assets/primers/SARS-CoV-2/cdcprimal/2C/cdc_SC2_2C.fna"
+primer_bedpe: "assets/primers/SARS-CoV-2/cdcprimal/2C/GAD_SC2_2A_Omicron.bedpe"
+organism: "SARS-CoV-2"
+platform: "illumina"
+subsample: 1000000
