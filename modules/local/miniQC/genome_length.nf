@@ -132,4 +132,12 @@ process MINIQC_GENOME_LENGTH {
         printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' '${sampleLabel}' '${assemblySelection}' '${reportedType}' "\$initial_reads" "\$pass_qc_reads" "\$matching_reads" "\$mapped_reads_percentage" "\$non_n_length" '${canonicalLength}' "\$representation" "\$qc_status" "\$status_detail"
     } > miniqc_${outputStem}_genome_length_mqc.tsv
     """
+
+    stub:
+    def outputStem = "${meta.id}_${meta.org ?: genome_type ?: 'unknown'}".replaceAll(/[^A-Za-z0-9_.-]/, '_')
+
+    """
+    touch miniqc_${outputStem}_genome_length_mqc.tsv
+    touch miniqc_${outputStem}_coverage.yml
+    """
 }

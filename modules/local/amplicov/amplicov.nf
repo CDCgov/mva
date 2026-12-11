@@ -69,12 +69,12 @@ process AMPLICOV {
     def prefix = task.ext.prefix ?: "${meta.id}"
 
     """
-    mkdir -p ${meta}/
-    touch ${meta}/stub.amplicon_coverage.txt
+    touch ${bam.BaseName}.amplicon_coverage.txt
+    touch ${bam.BaseName}.amplicon_coverage.html
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        amplicov: \$(samtools --version |& sed '1!d ; s/samtools //')
+        amplicov: \$(amplicov --version |& sed '1!d ; s/amplicov //')
     END_VERSIONS
     """
 }

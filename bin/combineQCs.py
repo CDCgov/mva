@@ -16,7 +16,7 @@ inputs = list(args.rest)
 print(inputs)
 """
 def readFunc(csvFile, sample_num):
-    
+
     Read one per-sample qc_table.csv written by compileQCs.py.
 
     compileQCs.py writes a single data row per file (header = raw internal
@@ -24,7 +24,7 @@ def readFunc(csvFile, sample_num):
     transpose the single row.
 
     Returns a single-column DataFrame: index = raw field names, column = sample_num.
-    
+
     raw = pd.read_csv(csvFile)               # columns = raw field names, 1 data row
     inpFile = raw.T                           # index = raw field names, column = 0
     inpFile.columns = [sample_num]            # give each sample its own unique, stable column label
@@ -97,6 +97,7 @@ newOrder = ['sample_id','organism_detected', 'reference_name', 'outcome', 'media
             'frameshifts_in_genes_of_interest_val',
             'ambiguous_amino_acids_in_genes_of_interest_val',
             'consecutive_ambiguous_amino_acids_in_genes_of_interest_val',
+            'aa_substitutions_all', 'aa_deletions_all', 'aa_insertions_all',
             'overall_qc_score', 'overall_qc_status',
             'nextclade_qc_missing_data_score', 'nextclade_qc_missing_data_status', 'nextclade_qc_missing_data_total_missing',
             'nextclade_qc_mixed_sites_score', 'nextclade_qc_mixed_sites_status', 'nextclade_qc_mixed_sites_total_mixed_sites',
@@ -130,7 +131,7 @@ orgs = set(a.strip() for a in args.organism.split(',')if a.strip())
 
 if 'SARS-CoV-2' not in orgs:
     for col in ('pangolin_lineage', 'location_of_missing_data_in_spike', 'total_non_acgtns_in_spike',
-                'total_non_acgtns_in_spike_val', 'spike_n_runs_meeting_threshold_status', 'spike_n_runs_meeting_threshold', 
+                'total_non_acgtns_in_spike_val', 'spike_n_runs_meeting_threshold_status', 'spike_n_runs_meeting_threshold',
                 'pangolin_module_lineage', 'pangolin_module_data_version', 'pangolin_module_software_version',
                 'pangolin_module_qc_status', 'pangolin_module_qc_notes', 'pangolin_module_note'):
         if col in newOrder:

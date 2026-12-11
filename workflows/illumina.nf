@@ -2,12 +2,12 @@
 
 nextflow.enable.dsl=2
 
- include {SEQTK_SAMPLE as SEQTK          } from "$projectDir/modules/nf-core/seqtk/sample/main"
- include {IRMA_ASSEMBLE                  } from "$projectDir/modules/local/irma/assemble"
- include {FASTP; FASTP as FASTP_TRIM_30  } from "$projectDir/modules/nf-core/fastp/main"
- include {BBDUK_TRIM                     } from "$projectDir/subworkflows/local/bbduk_trim"
- include {PROCESS_BAMS                   } from "$projectDir/subworkflows/local/process_bams"
- include {AMPLICOV                       } from "$projectDir/modules/local/amplicov/amplicov"
+include {SEQTK_SAMPLE as SEQTK          } from "$projectDir/modules/nf-core/seqtk/sample/main"
+include {IRMA_ASSEMBLE                  } from "$projectDir/modules/local/irma/assemble"
+include {FASTP; FASTP as FASTP_TRIM_30  } from "$projectDir/modules/nf-core/fastp/main"
+include {BBDUK_TRIM                     } from "$projectDir/subworkflows/local/bbduk_trim"
+include {PROCESS_BAMS                   } from "$projectDir/subworkflows/local/process_bams"
+include {AMPLICOV                       } from "$projectDir/modules/local/amplicov/amplicov"
 
 /* This is the main body of the Illumina workflow
 */
@@ -23,7 +23,7 @@ workflow ILLUMINA_MVA {
     ch_versions      = Channel.empty()
     ch_multiqc_files = Channel.empty()
 
-    
+
     // This needs to be kept up to date to indicate which module to use. It may vary from org to org and platform to platform
     // Currently IRMA Module is "AdV" and will probably be updated to ADV in the future #TODO
     def orgMappings = [
@@ -40,13 +40,13 @@ workflow ILLUMINA_MVA {
                 'ADV_F'     : 'AdV-F'
     ]
 
-  
-    // Account for files that may be only present in the assets directory 
+
+    // Account for files that may be only present in the assets directory
     def primer_fasta = ''
     def primer_bedpe = ''
     def ch_fastp_json = Channel.empty()
 
-    
+
     // adding new fastp_trim_30 input data (corresponding to fastp module main.nf) and channel info
     // this output should skip BBDUK and go to SEQTK
     if (params.amplificationtype == 'molloop') {
@@ -91,7 +91,7 @@ workflow ILLUMINA_MVA {
     }
 
 
-    
+
     // Subsample step
     /*
     Subsample to 1M pairs of reads that passed QC above. So that assembly doesn't take forever
@@ -106,7 +106,7 @@ workflow ILLUMINA_MVA {
     // Note: SEQTK_SAMPLE takes in a tuple of [ meta, reads, sample_size ] .
     //  If it were me, I'd have made the sample_size a separate input, but it's not--it is *part of the tuple*.
     //  That's th reason for the .combine() bit--1000 has to be appended to every output of the input channel
-    
+
     // When coinfectionboost is enabled, skip SEQTK subsampling for samples with multiple organisms
     // (co-infections) to preserve read diversity. For single-organism samples, SEQTK is still applied.
     if (params.subsample > 0 ) {
@@ -117,7 +117,7 @@ workflow ILLUMINA_MVA {
                 multi_org: it[0].orgs?.size() > 1   // Skip SEQTK for co-infections
                 single_org: it[0].orgs?.size() <= 1 // Apply SEQTK for single organisms
             }
-            
+
             // Run SEQTK only on single-organism samples
             ch_single_seqtk = ch_branched.single_org.combine(Channel.value(params.subsample))
             // Positive control samples are limited to 2M here--they are made such that this should not be an issue
@@ -125,7 +125,7 @@ workflow ILLUMINA_MVA {
             ch_seqtk_input = ch_single_seqtk.mix(ch_pos_seqtk)
             SEQTK(ch_seqtk_input)
             ch_versions = ch_versions.mix(SEQTK.out.versions.first())
-            
+
             // Merge subsampled single-org reads with untouched multi-org reads
             ch_trimmedreads = SEQTK.out.reads.mix(ch_branched.multi_org)
         } else {
@@ -172,10 +172,10 @@ workflow ILLUMINA_MVA {
         .filter { meta, mod -> mod == null }
         .view { meta, mod -> "WARNING-${meta.id}: Organism '${meta.org}' not supported! IRMA will be skipped" }
         .map { meta, mod -> meta }
-    
+
 
     // ch_per_org.view()
-    // single-run fallback (original behaviour) 
+    // single-run fallback (original behaviour)
     IRMA_ASSEMBLE(ch_per_org, irma_module, irma_config, custom_irma_modules)
     ch_versions = ch_versions.mix(IRMA_ASSEMBLE.out.versions.first())
 

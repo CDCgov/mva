@@ -88,9 +88,9 @@
                     "description": "Run the classification module."
                 },
                 "nextclade_dataset_tag": {
-                     "type": "string",
-                     "default": "latest",
-                     "description": "Nextclade dataset version tag, e.g. 2026-09-07--17-10-15Z. Pin for reproducible clade calls."
+                    "type": "string",
+                    "default": "latest",
+                    "description": "Nextclade dataset version tag, e.g. 2026-09-07--17-10-15Z. Pin for reproducible clade calls."
                 },
                 "hadoop": {
                     "type": "boolean",
@@ -110,7 +110,7 @@
                     "description": "Force running the assign_organism workflow to detect organisms"
                 },
                 "assign_org_conf": {
-                    "type":"string",
+                    "type": "string",
                     "format": "file-path",
                     "description": "JSON file defining which organisms to capture"
                 },

@@ -6,7 +6,7 @@ include {SEQTK_SAMPLE as SEQTK          } from "$projectDir/modules/nf-core/seqt
 include {IRMA_ASSEMBLE                  } from "$projectDir/modules/local/irma/assemble"
 include {FASTP                          } from "$projectDir/modules/nf-core/fastp/main"
 include {BBDUK_TRIM                     } from "$projectDir/subworkflows/local/bbduk_trim"
- include {PROCESS_BAMS                   } from "$projectDir/subworkflows/local/process_bams"
+include {PROCESS_BAMS                   } from "$projectDir/subworkflows/local/process_bams"
 include {AMPLICOV                       } from "$projectDir/modules/local/amplicov/amplicov"
 
 /* This is the main body of the Nanopore workflow
@@ -64,7 +64,7 @@ workflow NANOPORE_MVA {
 
     FASTP(BBDUK_TRIM.out.reads,[],false,false,false)
     ch_versions = ch_versions.mix(FASTP.out.versions.first())
-    ch_multiqc_files = ch_multiqc_files.mix(FASTP.out.json).collect{it[1]}
+    ch_multiqc_files = ch_multiqc_files.mix(FASTP.out.json.collect{it[1]})
 
     // Subsample step
     /*
@@ -115,7 +115,7 @@ workflow NANOPORE_MVA {
             [ meta + [irma_module: irmamod], reads ]
         }
         .filter { meta, reads -> meta.irma_module != null }
-    
+
     // Warn about unmapped organisms
     def ch_unsupported_organisms = ch_trimmedreads
         .map { meta, reads ->

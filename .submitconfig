@@ -15,18 +15,19 @@ REMOTE_QSUB="qsub"
 
 # --- Nextflow / environment policy ---
 # Module name/version to load on compute node
-NEXTFLOW_MODULE="nextflow/25.10.4"
+NXF_VER="26.04.4"
 
 # Institutional Nextflow config
 INSTCONFIG="/scicomp/groups-pure/covlab/apps/nf-config/bird.config"
 
 # Nextflow profile(s) to apply by default
-NF_PROFILE="rosalind,singularity"
+NF_PROFILE="scicomp_rosalind,singularity"
 
 
 # Nextflow runtime defaults
 NXF_JVM_ARGS="-Xms2G -Xmx16G"
 NXF_ANSI_LOG="false"
+NXF_SYNTAX_PARSER=v1 # Disable strict syntax until mva is compliant
 
 # --- Storage policy ---
 # Persistent, shared cache root (one subdir per service account)

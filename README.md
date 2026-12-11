@@ -1,4 +1,4 @@
-# cdcgov/mva
+# cdcgov/mva [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24728901-blue.svg)](https://doi.org/10.5281/zenodo.24728901)
 
 MVA is a Nextflow pipeline for generating and reviewing high-quality viral genome assemblies from Illumina, Nanopore, and PacBio sequencing data. It currently routes supported targets through the IRMA iterative refinement meta-assembler. Illumina workflows are currently the recommended paths. The pipeline publishes assemblies, read and assembly QC, and a MultiQC report with miniQC genome-representation and coverage summaries.
 
@@ -28,18 +28,19 @@ singularity --version
 # or
 apptainer --version
 ```
+
 ### Important Note about Nextflow 26
 
-**If you are using Nextflow 26+,** for the current MVA release (v2.4.0) , you will need to 
-set `NXF_SYNTAX_PARSER=v1` in the environment. This is in the examples below for sanity, but it is not nexessary in Nextflow 25.
+**If you are using Nextflow 26+,** for the current MVA release (v2.5.0), you will need to
+set `NXF_SYNTAX_PARSER=v1` in the environment. This is in the examples below for sanity, but it is not necessary in Nextflow 25.
 
 ## Prepare a release
 
 Use a tagged checkout so the pipeline and bundled parameter files remain matched:
 
 ```bash
-git clone --branch v2.4.0 --depth 1 https://github.com/cdcgov/mva.git "$HOME/mva-v2.4.0"
-cd "$HOME/mva-v2.4.0"
+git clone --branch v2.5.0 --depth 1 https://github.com/cdcgov/mva.git "$HOME/mva-v2.5.0"
+cd "$HOME/mva-v2.5.0"
 ```
 
 ## Samplesheet
@@ -64,11 +65,11 @@ Run from the tagged checkout. Choose one validated preset and keep assay setting
 Before running production data, validate your setup with the provided [test samplesheet](https://raw.githubusercontent.com/CDCgov/mva/test-data/samplesheets/test_samplesheet.csv). (A template is also included at `test-samplesheet.csv` where you can update the FASTQ paths to point to a small in silico read dataset.) From the checkout directory, copy and run:
 
 ```bash
-cd $HOME/mva-v2.4.0
+cd $HOME/mva-v2.5.0
 export NXF_SYNTAX_PARSER=v1
 nextflow run . \
-    -params-file assets/presets/ilmn-multi-ml-v1.yml
-    -profile singularity,test
+    -params-file assets/presets/ilmn-multi-ml-v1.yml \
+    -profile singularity,test \
     --outdir testing/test_profile
 ```
 
@@ -118,7 +119,7 @@ The miniQC status is based only on canonical-genome representation. Interpret it
 
 ## Documentation
 
-- [Molecular Loop multpathogen usage](docs/usage.md)
+- [Molecular Loop multi-pathogen usage](docs/usage.md)
 - [Single-virus overlapping-amplicon usage](docs/usage-pcr.md)
 - [Output reference](docs/output.md)
 - [Available presets](assets/presets)
@@ -129,12 +130,11 @@ CDC institutional operations and LIMS adapters are maintained separately from th
 
 ## Credits
 
-MVA was originally written by CDC CORVD Bioinformatics and uses infrastructure developed by the nf-core community. 
-
+MVA was originally written by CDC CORVD Bioinformatics and uses infrastructure developed by the nf-core community.
 
 ## Public repository and releases
 
-The public repository cdcgo/mva contains public release snapshots of MVA. Active development curently takes
+The public repository cdcgov/mva contains public release snapshots of MVA. Active development currently takes
 place in a separate internal repository, so the public commit history does not
 include individual development commits.
 
@@ -148,8 +148,6 @@ Issues and contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 ## Public Domain Standard Notice
 
 This repository constitutes a work of the United States Government and is not subject to domestic copyright protection under 17 USC § 105. This repository is in the public domain within the United States, and copyright and related rights in the work worldwide are waived through the [CC0 1.0 Universal public domain dedication](https://creativecommons.org/publicdomain/zero/1.0/). All contributions to this repository will be released under the CC0 dedication. By submitting a pull request you are agreeing to comply with this waiver of copyright interest.
-
-
 
 ## License Standard Notice
 

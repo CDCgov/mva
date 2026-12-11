@@ -1,4 +1,4 @@
-// This module concatenates "similar"files together. 
+// This module concatenates "similar"files together.
 // TODO: there are sill issues with nonstandard filenames--consider passing specific stems
 process HADOOP_CONCAT {
     tag "BATCH"
@@ -36,16 +36,16 @@ process HADOOP_CONCAT {
             org="\${BASH_REMATCH[1]}"        # organism name if found
             stem="\${BASH_REMATCH[2]}"       # rest of file, excluing extension--somethign like '-allAlleles.txt'
             ext="\${BASH_REMATCH[3]}"        # extension
-            suffix="\${org}\${stem}\${ext}"  # This is what will go after the runid in the final filename 
+            suffix="\${org}\${stem}\${ext}"  # This is what will go after the runid in the final filename
             echo "\$file ... \$stem ... \$ext ... \$suffix" >&2
 
         # Else fall back to matching from last separator
         # at this time, we will hopeflly not encounter this case
         elif [[ \$file =~ _([^_]+\\.(txt|tsv|csv))\$ ]] || [[ \$file =~ -([^-]+\\.(txt|tsv|csv))\$ ]]; then
-            suffix="\${BASH_REMATCH[1]}" 
+            suffix="\${BASH_REMATCH[1]}"
             echo "Unexpected filename \$file found" >&2
         fi
-        
+
         # Add file to the appropriate group if we found a suffix
         if [[ -n "\$suffix" ]]; then
             if [[ -z "\${file_groups[\$suffix]}" ]]; then
@@ -56,17 +56,17 @@ process HADOOP_CONCAT {
         fi
     done
 
-    
+
     # Concatenate each group
     for suffix in "\${!file_groups[@]}"; do
         output_file="${fileprefix}_\${suffix}"
         files_list=(\${file_groups[\$suffix]})
-        
+
         echo "Concatenating \${#files_list[@]} files into \$output_file"
-        
+
         # Write header from first file
         head -n 1 "\${files_list[0]}" > "\$output_file"
-        
+
         # Append data (skip header) from all files
         for file in "\${files_list[@]}"; do
             tail -n +2 "\$file" >> "\$output_file"
@@ -84,7 +84,7 @@ process HADOOP_CONCAT {
     touch alldata.txt
     touch summary.tsv
     touch results.csv
-    
+
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
         bash: \$(bash --version | head -n 1 | sed 's/^.*version //; s/ .*\$//')

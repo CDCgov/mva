@@ -52,22 +52,22 @@ process IRMA_ASSEMBLE {
         ${fastq} \\
         ${prefix} \\
         \$config_option | tee  ${prefix}_run.log
-    
-    
+
+
 
 
     # check if tables directory has been created by irma and if not, create it and the file READ_COUNTS.txt
     if [ ! -d "${prefix}/tables" ]; then
         mkdir -p "${prefix}/tables"
         touch "${prefix}/tables/READ_COUNTS.txt"
-   
+
         # check if the run.log file is created, and get input reads from ${prefix}_run.log file
         # get irma reference matched reads from sorted_read_stats.txt file (if it exists)
         input_reads=0
         matched_reads=0
         [[ -f "${prefix}_run.log" ]]             && input_reads=\$(perl -ne '/R1 started \\((\\d+?)\\)/ && print \$1' ${prefix}_run.log)
         [[ -f ${prefix}/sorted_read_stats.txt ]] && matched_reads=\$(sed -n '2p' ${prefix}/sorted_read_stats.txt | awk '{print \$2}')
-        
+
 
         # create table in READ_COUNTS.txt
         cat <<-EOF > "${prefix}/tables/READ_COUNTS.txt"
@@ -105,15 +105,21 @@ process IRMA_ASSEMBLE {
     stub:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
+    // Simulate a failed SC2 assembly so MINIQC_OUTCOME is exercised;
+    // downstream filters drop records with no consensus or an empty irma_type
+    def stub_failed = meta.org == 'SARS-CoV-2'
+    def touch_consensus = stub_failed ? '' : "touch \"${meta.id}/amended_consensus/stub.pad.fa\""
+    def stub_irma_type = stub_failed ? '' : (meta.org ?: 'stub')
 
     """
     mkdir -p ${meta.id}/amended_consensus
     mkdir -p "${meta.id}/tables"
     mkdir -p ${meta.id}/intermediate/4-ASSEMBLE_SSW
-    touch "${meta.id}/amended_consensus/stub.pad.fa"
+    ${touch_consensus}
     touch "${meta.id}/intermediate/4-ASSEMBLE_SSW/F1-stub.bam"
     touch "${meta.id}/tables/stub-coverage.txt"
     touch "${meta.id}/tables/stub-variants.txt"
+    irma_type='${stub_irma_type}'
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":

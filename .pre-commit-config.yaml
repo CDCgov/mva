@@ -3,8 +3,133 @@ repos:
     rev: "v3.1.0"
     hooks:
       - id: prettier
+        exclude_types: [image]
+        exclude: |
+          (?x)^(
+              assets/(adapters|primers)/.*|
+              .*\.(fasta|bed|bedpe)$
+          )$
   - repo: https://github.com/editorconfig-checker/editorconfig-checker.python
     rev: "2.7.3"
     hooks:
       - id: editorconfig-checker
         alias: ec
+        exclude_types: [image]
+        exclude: |
+          (?x)^(
+              assets/(adapters|primers)/.*|
+              .*\.(fasta|bed|bedpe)$
+          )$
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+        exclude_types: [image]
+        exclude: |
+          (?x)^(
+              .*ro-crate-metadata.json$|
+              modules/(?!local/).*|
+              subworkflows/(?!local/).*|
+              .*\.snap$|
+              assets/(adapters|primers)/.*|
+              .*\.(fasta|bed|bedpe)$
+          )$
+      - id: end-of-file-fixer
+        exclude_types: [image]
+        exclude: |
+          (?x)^(
+              .*ro-crate-metadata.json$|
+              modules/(?!local/).*|
+              subworkflows/(?!local/).*|
+              .*\.snap$|
+              assets/(adapters|primers)/.*|
+              .*\.(fasta|bed|bedpe)$
+          )$
+      - id: check-added-large-files
+        args: [--maxkb=5000]
+        exclude: |
+          (?x)^(
+              .*ro-crate-metadata.json$|
+              .*\.snap$|
+              lib/nfcore_external_java_deps.jar$|
+              docs/.*\.(svg|pdf)$|
+              assets/.*$
+          )$
+      - id: check-ast
+        name: Python AST check
+        description: Verify Python scripts can be parsed and have valid syntax
+        files: \.py$
+  - repo: local
+    hooks:
+      - id: bash-syntax
+        name: bash syntax check
+        description: Check bash scripts for syntax errors
+        language: system
+        files: \.sh$
+        entry: bash -n
+      # Report-only until the pipeline moves to strict syntax; then drop `|| true` and add -format
+      - id: nextflow-lint
+        name: nextflow lint (report only)
+        description: Report strict-syntax lint errors in staged Nextflow files without blocking the commit
+        language: system
+        files: \.(nf|config)$
+        verbose: true
+        entry: >-
+          bash -c '
+          export PATH="/apps/x86_64/bio/nextflow/26.04.4:$PATH";
+          export NXF_JAVA_HOME="/apps/x86_64/Java/17.0.6/";
+          export NXF_VER="26.04.4";
+          nextflow lint -o concise "$@" || true
+          ' --
+      - id: nextflow-stub
+        name: nextflow run -stub
+        description: Run the full pipeline in stub mode with the stub profile
+        language: system
+        pass_filenames: false
+        files: \.(nf|config)$|^(bin|conf|assets)/|^nextflow_schema\.json$
+        entry: >-
+          bash -c '
+          set -euo pipefail;
+          export PATH="/apps/x86_64/bio/nextflow/26.04.4:$PATH";
+          export NXF_JAVA_HOME="/apps/x86_64/Java/17.0.6/";
+          export NXF_SYNTAX_PARSER="${NXF_SYNTAX_PARSER:-v1}";
+          export NXF_VER='26.04.4';
+          nextflow run . -stub -ansi-log false
+          -profile "${MVA_STUB_PROFILE:-stub_illumina,singularity}"
+          -work-dir testing/pre-commit/work --outdir testing/pre-commit
+          '
+      - id: nextflow-stub-nanopore
+        name: nextflow run -stub (nanopore)
+        description: Run the full pipeline in stub mode with the stub_nanopore profile
+        language: system
+        pass_filenames: false
+        files: \.(nf|config)$|^(bin|conf|assets)/|^nextflow_schema\.json$
+        entry: >-
+          bash -c '
+          set -euo pipefail;
+          export PATH="/apps/x86_64/bio/nextflow/26.04.4:$PATH";
+          export NXF_JAVA_HOME="/apps/x86_64/Java/17.0.6/";
+          export NXF_SYNTAX_PARSER="${NXF_SYNTAX_PARSER:-v1}";
+          export NXF_VER='26.04.4';
+          nextflow run . -stub -ansi-log false
+          -profile "${MVA_STUB_NANOPORE_PROFILE:-stub_nanopore,singularity}"
+          -work-dir testing/pre-commit/work --outdir testing/pre-commit_nanopore
+          '
+      - id: nextflow-stub-pacbio
+        name: nextflow run -stub (pacbio)
+        description: Run the full pipeline in stub mode with the stub_pacbio profile
+        language: system
+        pass_filenames: false
+        files: \.(nf|config)$|^(bin|conf|assets)/|^nextflow_schema\.json$
+        entry: >-
+          bash -c '
+          set -euo pipefail;
+          export PATH="/apps/x86_64/bio/nextflow/26.04.4:$PATH";
+          export NXF_JAVA_HOME="/apps/x86_64/Java/17.0.6/";
+          export NXF_SYNTAX_PARSER="${NXF_SYNTAX_PARSER:-v1}";
+          export NXF_VER='26.04.4';
+          nextflow run . -stub -ansi-log false
+          -profile "${MVA_STUB_PACBIO_PROFILE:-stub_pacbio,singularity}"
+          -work-dir testing/pre-commit/work --outdir testing/pre-commit_pacbio
+          '

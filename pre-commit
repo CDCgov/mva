@@ -1,0 +1,11 @@
+#!/bin/bash -l
+set -eo pipefail
+
+source /scicomp/groups-pure/covlab/apps/modules/covlab_modulerc
+
+module load pre-commit/covlab
+module load nextflow/26.04.4
+export NXF_VER='26.04.4'
+export NXF_SYNTAX_PARSER=v1
+
+pre-commit run --all-files

@@ -41,7 +41,7 @@ workflow VIRUS_CLASSIFY {
         def ncDatasets = [
             "SARS-CoV-2": "sars-cov-2",
             "RSV_A": "rsv_a",
-            "RSV_B": "rsv_b", 
+            "RSV_B": "rsv_b",
             "RSV_AD": "rsv_a",
             "RSV_BD": "rsv_b",
             "HMPV": "hmpv",
@@ -55,7 +55,7 @@ workflow VIRUS_CLASSIFY {
             .join(type_keyed, by: 0, remainder: true)
             .filter { it[1] != null }
             .map { key, meta, fasta, type ->
-                tuple(meta, fasta, ncDatasets[type] ?: ncDatasets[meta.org])   // null = no dataset found w nextclade and no match w irma 
+                tuple(meta, fasta, ncDatasets[type] ?: ncDatasets[meta.org])   // null = no dataset found w nextclade and no match w irma
             }
             .filter { meta, fasta, ds -> ds }
 
@@ -78,7 +78,7 @@ workflow VIRUS_CLASSIFY {
         PANGOLIN( nc_candidates.filter { m, f, ds -> ds == 'sars-cov-2' }.map { m, f, ds -> tuple(m, f) } )
         ch_versions = ch_versions.mix(PANGOLIN.out.versions)
 
-        // again mimic what was already in place from single org 
+        // again mimic what was already in place from single org
         // Use fastp_json as the driver (all samples have it) and left-join others by meta.id
         fastp_keyed = fastp_json_ch.map { meta, f -> tuple(sampleKey(meta), meta, f) }
         nextclade_keyed = NEXTCLADE_RUN.out.json.map { meta, j -> tuple(sampleKey(meta), j) }
@@ -98,7 +98,7 @@ workflow VIRUS_CLASSIFY {
             .filter { it[1] != null }  // keep only samples that have fastp (the driver)
             .map { id, meta, fastpj, json, coverage, minorAlleles, subtype, bamFile, pangolinCsv, amplicovCov ->
                 tuple(meta, json ?: [], coverage ?: [], minorAlleles ?: [], subtype ?: 'UNKNOWN', fastpj, bamFile ?: [], pangolinCsv ?: [], amplicovCov ?: [])
-             }
+            }
 
         nextclade_versions_ch = NEXTCLADE_RUN.out.versions.first().ifEmpty ( [] )
 
@@ -107,11 +107,11 @@ workflow VIRUS_CLASSIFY {
 
     } else {
 
-     switch (params.organism) {
+    switch (params.organism) {
 
         // ---------------- SARS-CoV-2 Handling ------
         case 'SARS-CoV-2':
-  
+
             NEXTCLADE_DATASETGET("sars-cov-2", tag_value_ch)
             NEXTCLADE_RUN(input_ch, NEXTCLADE_DATASETGET.out.dataset)
             ch_versions = ch_versions.mix(NEXTCLADE_RUN.out.versions)
@@ -145,7 +145,7 @@ workflow VIRUS_CLASSIFY {
                     tuple(meta, json ?: [], coverage ?: [], minorAlleles ?: [], subtype ?: 'UNKNOWN', fastpj, bamFile ?: [], pangolinCsv ?: [], amplicovCov ?: [])
                 }
             nextclade_versions_ch = NEXTCLADE_RUN.out.versions.first()
-            
+
 
             COMPILEQC(mergeQC, nextclade_versions_ch, NEXTCLADE_DATASETGET.out.dataset)
             COMBINEQC(COMPILEQC.out.qctable.collect(){it[1]}, [params.organism] )
@@ -225,7 +225,7 @@ workflow VIRUS_CLASSIFY {
                 .map { id, meta, fastpj, json, coverage, minorAlleles, subtype, bamFile, pangolinCsv, amplicovCov ->
                     tuple(meta, json ?: [], coverage ?: [], minorAlleles ?: [], subtype ?: 'UNKNOWN', fastpj, bamFile ?: [], pangolinCsv ?: [], amplicovCov ?: [])
                 }
-                
+
             nextclade_versions_ch = NEXTCLADE_RUN.out.versions.first().ifEmpty([])
 
             compileqc_inputs = mergeQC
@@ -249,4 +249,3 @@ workflow VIRUS_CLASSIFY {
     emit:
     versions = ch_versions
 }
-

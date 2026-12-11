@@ -1,10 +1,10 @@
 # MVA Usage guide: Multipathogen Analyses
 
 - **Workflow:** [cdcgov/mva](https://github.com/cdcgov/mva)
-- **Repository release used in this guide:** `v2.4.0`
+- **Repository release used in this guide:** `v2.5.0`
 - **Applies to:** Illumina data prepared with Molecular Loop Bioscience's LoopCap Viral RNA Target Capture Kit
 
-Laboratories must validate the workflow within their own quality system before operational use. 
+Laboratories must validate the workflow within their own quality system before operational use.
 
 ## Purpose and scope
 
@@ -27,7 +27,7 @@ Individual assay presets and Nanopore or PacBio workflows are available but are 
 
 ## Responsibilities
 
-The analyst is responsible for confirming that the FASTQ files, sample identities, controls, and laboratory metadata are correct before analysis; reviewing run and control QC; retaining run provenance; and applying the laboratory's established review and reporting criteria. Use approved, access-controlled local storage for sequence data and results. Human reads are not scrubbed from raw fastq files, but mapped fastq's can be found in each sample specific mapped read location with in the file structure. 
+The analyst is responsible for confirming that the FASTQ files, sample identities, controls, and laboratory metadata are correct before analysis; reviewing run and control QC; retaining run provenance; and applying the laboratory's established review and reporting criteria. Use approved, access-controlled local storage for sequence data and results. Human reads are not scrubbed from raw fastq files, but mapped fastq's can be found in each sample specific mapped read location with in the file structure.
 
 ## Prerequisites
 
@@ -37,7 +37,6 @@ Before starting, ensure the analysis computer has:
 - Git, Java compatible with the installed Nextflow release, and Nextflow.
 - One container runtime supported by the workflow: Docker, Singularity, or Apptainer. Docker Desktop is the usual local option on macOS or local computer, and Singularity on HPC.
 - Sufficient local disk space for input FASTQs, container images, the Nextflow work directory, and the published results. Do not remove the work directory until results have passed review.
-
 
 Confirm the basic tools before setting up the run:
 
@@ -49,18 +48,19 @@ docker info
 # or for HPC systems:
 singularity --version
 ```
+
 ### Important Note about Nextflow 26
 
-**If you are using Nextflow 26+,** for the current MVA release (v2.4.0) , you will need to 
-set `NXF_SYNTAX_PARSER=v1` in the environment. 
+**If you are using Nextflow 26+,** for the current MVA release (v2.5.0), you will need to
+set `NXF_SYNTAX_PARSER=v1` in the environment.
 
 ## Prepare the workflow
 
-Clone the approved tagged release so the matching Molecular Loop preset is available locally. This guide uses the `v2.4.0` release; use a release approved and validated by your laboratory for each analysis.
+Clone the approved tagged release so the matching Molecular Loop preset is available locally. This guide uses the `v2.5.0` release; use a release approved and validated by your laboratory for each analysis.
 
 ```bash
-git clone --branch v2.4.0 --depth 1 https://github.com/cdcgov/mva.git "$HOME/mva-v2.4.0"
-cd "$HOME/mva-v2.4.0"
+git clone --branch v2.5.0 --depth 1 https://github.com/cdcgov/mva.git "$HOME/mva-v2.5.0"
+cd "$HOME/mva-v2.5.0"
 ```
 
 Record the pipeline release and commit reported by Nextflow in the analysis record.
@@ -85,18 +85,18 @@ Include the controls required by the laboratory protocol, such as positive contr
 Before running production data, validate your setup with test data. We provide a test profile which automatically pulls a [samplesheet](https://github.com/CDCgov/mva/blob/test-data/samplesheets/test_samplesheet.csv) and [test data](https://github.com/CDCgov/mva/tree/test-data) from our Github repo.
 
 ```bash
-cd $HOME/mva-v2.4.0
+cd $HOME/mva-v2.5.0
 export NXF_SYNTAX_PARSER=v1
 nextflow run . \
-    -params-file assets/presets/ilmn-multi-ml-v1.yml
-    -profile docker,test
+    -params-file assets/presets/ilmn-multi-ml-v1.yml \
+    -profile docker,test \
     --outdir testing/test_profile
 ```
 
 A template test samplesheet is also provided in the repository root as `test-samplesheet.csv`--update the FASTQ file paths to point to your test dataset. From the workflow checkout directory, you may run:
 
 ```bash
-cd $HOME/mva-v2.4.0
+cd $HOME/mva-v2.5.0
 export NXF_SYNTAX_PARSER=v1
 
 nextflow run main.nf \
@@ -114,25 +114,24 @@ Doing one or both of these allows you to confirm that the workflow, container ru
 From the workflow checkout, set locations for the samplesheet and result directory. Use the bundled Molecular Loop preset to define the workflow, assay, assignment, and IRMA settings; leave only run-specific paths and runtime options on the command line.
 
 ```bash
-export NXF_SYNTAX_PARSER=v1 #ne nextflow-26
-nextflow run /absolute/path/to/mva-v2.4.0/main.nf \
+export NXF_SYNTAX_PARSER=v1 # disable strict syntax parsing for Nextflow 26
+nextflow run /absolute/path/to/mva-v2.5.0/main.nf \
     -profile docker \
-    -params-file /absolute/path/to/mva-v2.4.0/assets/presets/ilmn-multi-ml-v1.yml \
+    -params-file /absolute/path/to/mva-v2.5.0/assets/presets/ilmn-multi-ml-v1.yml \
     --input /absolute/path/to/multipathogen-samplesheet.csv \
     --outdir /absolute/path/to/results/RUN01_multipathogen \
     -resume
 ```
 
-
 The `ilmn-multi-ml-v1` parameter file sets the following workflow configuration:
 
-| Setting | Value | Effect |
-| --- | --- | --- |
-| `platform` | `illumina` | Selects the Illumina workflow. |
-| `amplificationtype` | `molloop` | Selects the Molecular Loop read-processing path. |
-| `multiorg` | `true` | Runs organism assignment for the configured respiratory targets. |
-| `coinfectionboost` | `true` | Preserves read diversity by skipping subsampling when multiple organisms are detected. |
-| `subsample` | `1000000` | Limits single-organism samples to one million reads for assembly, unless there are multiple eligible organisms detected and `coinfectionboost` is true. |
+| Setting             | Value      | Effect                                                                                                                                                  |
+| ------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `platform`          | `illumina` | Selects the Illumina workflow.                                                                                                                          |
+| `amplificationtype` | `molloop`  | Selects the Molecular Loop read-processing path.                                                                                                        |
+| `multiorg`          | `true`     | Runs organism assignment for the configured respiratory targets.                                                                                        |
+| `coinfectionboost`  | `true`     | Preserves read diversity by skipping subsampling when multiple organisms are detected.                                                                  |
+| `subsample`         | `1000000`  | Limits single-organism samples to one million reads for assembly, unless there are multiple eligible organisms detected and `coinfectionboost` is true. |
 
 Use an approved parameter file for assay and workflow settings. Exampls are give in the `assets/presets` direcotry in this repo. Add a command-line parameter only when intentionally overriding that file for a validated local process; retain the resulting `pipeline_info/params_*.json` with the run record.
 
@@ -157,7 +156,7 @@ The multipathogen preset uses the following high-level analysis sequence:
 
 ## Review results and interpret data
 
-Final consensus fastas reside in the file `<output-dir>/IRMA/<Sample>_<Organsm>/amended_consensus/<Sample>.pad.fa`, per organism, per sample. Notably this sequence has been realigned to the relevant reference sequence and padded with "N" where there is no read support for a gap/deletion. It has also been ambiguated per the rules specified in the organism-specific IRMA module and recorded in `<output-dir>/IRMA/<Sample>_<Organsm>/logs/run_info.txt`. 
+Final consensus fastas reside in the file `<output-dir>/IRMA/<Sample>_<Organsm>/amended_consensus/<Sample>.pad.fa`, per organism, per sample. Notably this sequence has been realigned to the relevant reference sequence and padded with "N" where there is no read support for a gap/deletion. It has also been ambiguated per the rules specified in the organism-specific IRMA module and recorded in `<output-dir>/IRMA/<Sample>_<Organsm>/logs/run_info.txt`.
 
 Begin with the control samples, then review each specimen in the context of read quality, organism-assignment evidence, coverage, and laboratory acceptance criteria. A single output file or taxonomic assignment is not sufficient to establish a biological or clinical conclusion.
 
@@ -165,17 +164,17 @@ Begin with the control samples, then review each specimen in the context of read
 
 All locations below are relative to the `--outdir` value.
 
-| Location | Use in review |
-| --- | --- |
-| `multiqc/multiqc_report.html` | Project-level review of read, trimming, and available pipeline QC metrics. |
-| `fastqc/` | Per-FASTQ raw-read reports. These describe untrimmed reads, so adapter or low-quality warnings should be interpreted as pre-trimming observations. |
-| `assign_organisms/` | Organism-assignment results used to route supported targets to assembly. |
-| `IRMA/` | Per-sample and per-organism IRMA directories, including amended consensus, N-padded FASTA files, coverage tables, and minor-allele tables. **Note:** Final consensus is in IRMA/amended_consensus/*.pad.fa |
-| `samtools/` | BAM and BAM index files (`.bam`, `.bam.bai`) containing the initial reference alignment. Use these for read-level visualization, coverage inspection, and troubleshooting anomalies in the assembly. Compatible with samtools and most alignment viewers. |
-| `pipeline_info/params_*.json` | Exact parameter values used for the run. |
-| `pipeline_info/nf_core_pipeline_software_mqc_versions.yml` | Software-version provenance. |
-| `pipeline_info/samplesheet.valid.csv` | The samplesheet validated by the workflow. |
-| `pipeline_info/execution_report_*.html`, `execution_trace_*.txt`, and related files | Runtime, resource-use, and troubleshooting records. |
+| Location                                                                            | Use in review                                                                                                                                                                                                                                             |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `multiqc/multiqc_report.html`                                                       | Project-level review of read, trimming, and available pipeline QC metrics.                                                                                                                                                                                |
+| `fastqc/`                                                                           | Per-FASTQ raw-read reports. These describe untrimmed reads, so adapter or low-quality warnings should be interpreted as pre-trimming observations.                                                                                                        |
+| `assign_organisms/`                                                                 | Organism-assignment results used to route supported targets to assembly.                                                                                                                                                                                  |
+| `IRMA/`                                                                             | Per-sample and per-organism IRMA directories, including amended consensus, N-padded FASTA files, coverage tables, and minor-allele tables. **Note:** Final consensus is in IRMA/amended_consensus/\*.pad.fa                                               |
+| `samtools/`                                                                         | BAM and BAM index files (`.bam`, `.bam.bai`) containing the initial reference alignment. Use these for read-level visualization, coverage inspection, and troubleshooting anomalies in the assembly. Compatible with samtools and most alignment viewers. |
+| `pipeline_info/params_*.json`                                                       | Exact parameter values used for the run.                                                                                                                                                                                                                  |
+| `pipeline_info/nf_core_pipeline_software_mqc_versions.yml`                          | Software-version provenance.                                                                                                                                                                                                                              |
+| `pipeline_info/samplesheet.valid.csv`                                               | The samplesheet validated by the workflow.                                                                                                                                                                                                                |
+| `pipeline_info/execution_report_*.html`, `execution_trace_*.txt`, and related files | Runtime, resource-use, and troubleshooting records.                                                                                                                                                                                                       |
 
 The workflow also publishes process-specific intermediate outputs, such as trimmed reads and BAM processing files. Treat the folders above as the primary review surface and retain the complete result directory until review is complete.
 
@@ -186,7 +185,7 @@ MultiQC includes the miniQC Genome Length table and coverage plot. Use it to rev
 Review the following evidence together:
 
 - **Read quality:** Use MultiQC and FastQC to identify low sequence yield, unusual base-quality profiles, excessive adapter content, or samples that differ markedly from the run. FastQC is calculated on untrimmed reads; its adapter warnings alone do not demonstrate a failed analysis.
-- **Controls:** The referenced laboratory protocol defines a successful positive control as at least 90% genome coverage with at least `$MIN_CONS_SUPPORT` fold depth at every assembled base for its target. A successful negative control has less than 10% genome coverage at at least 10X* depth. Apply the protocol and local quality-system requirements to each control type.
+- **Controls:** The referenced laboratory protocol defines a successful positive control as at least 90% genome coverage with at least `$MIN_CONS_SUPPORT` fold depth at every assembled base for its target. A successful negative control has less than 10% genome coverage at at least 10X\* depth. Apply the protocol and local quality-system requirements to each control type.
 - **Organism assignment:** Confirm that the assigned organism is one of the configured targets and that the assignment is supported by downstream assembly and coverage. The current configuration uses a minimum of 100 raw reads for each target; the percentage threshold is 0.1% for RSV, SARS-CoV-2, and HMPV, and 1.0% for ADV. These routing thresholds are not specimen acceptance or diagnostic thresholds.
 - **Genome recovery:** Review IRMA coverage tables, consensus sequences, and Amplicov reports when present for breadth of coverage, depth, amplicon dropouts, and unexplained gaps. Amplicov is not expected for this Molecular Loop preset because it does not configure a primer BEDPE file. Interpret low coverage or a partial consensus as insufficient sequence recovery unless the laboratory's validated criteria state otherwise.
 - **Coinfections:** When multiple organisms are assigned, the workflow retains unsampled reads to preserve diversity. Consider a possible coinfection only after confirming target-specific coverage, control performance, sample identity, and contamination review. Confirm using the laboratory's validated policy before reporting or acting on the finding.
@@ -201,12 +200,12 @@ The classifier currently supports `--organism SARS-CoV-2` and `--organism RSV`. 
 
 For a supported single-organism run with `--classify`, review these additional folders under `--outdir`:
 
-| Location | Contents and use |
-| --- | --- |
-| `pangolin/` | SARS-CoV-2 Pangolin CSV lineage assignments. Not produced for RSV. |
-| `nextclade/` | Per-sample Nextclade outputs, including CSV and JSON QC/classification results and other files emitted by `nextclade run --output-all`. |
-| `compileqc/` | Per-sample `<sample>_qc_table.csv` files combining Nextclade, IRMA coverage/minor-allele, and read QC metrics. |
-| `combineqc/qc_report.csv` | Combined QC summary generated from the per-sample QC tables. |
+| Location                  | Contents and use                                                                                                                        |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `pangolin/`               | SARS-CoV-2 Pangolin CSV lineage assignments. Not produced for RSV.                                                                      |
+| `nextclade/`              | Per-sample Nextclade outputs, including CSV and JSON QC/classification results and other files emitted by `nextclade run --output-all`. |
+| `compileqc/`              | Per-sample `<sample>_qc_table.csv` files combining Nextclade, IRMA coverage/minor-allele, and read QC metrics.                          |
+| `combineqc/qc_report.csv` | Combined QC summary generated from the per-sample QC tables.                                                                            |
 
 Review lineage or clade assignments alongside consensus quality, genome coverage, depth, and control performance. The combined report's `outcome` is a workflow QC summary based on configured thresholds; it is not a diagnosis, a validated assay interpretation by itself, or a substitute for the laboratory's review policy. Investigate missing or `NA` fields against the per-sample Nextclade output and corresponding IRMA reports rather than treating missing values as a pass.
 
@@ -217,9 +216,9 @@ The `--hadoop` parameter enables the creation of convenient combined tables that
 To enable combined IRMA tables, add `--hadoop true` to your command:
 
 ```bash
-nextflow run /absolute/path/to/mva-v2.4.0/main.nf \
+nextflow run /absolute/path/to/mva-v2.5.0/main.nf \
     -profile docker \
-    -params-file /absolute/path/to/mva-v2.4.0/assets/presets/ilmn-multi-ml-v1.yml \
+    -params-file /absolute/path/to/mva-v2.5.0/assets/presets/ilmn-multi-ml-v1.yml \
     --input /absolute/path/to/multipathogen-samplesheet.csv \
     --outdir /absolute/path/to/results/RUN01_multipathogen \
     --hadoop true \
@@ -230,15 +229,15 @@ When enabled, review the combined tables under `--outdir` alongside the per-samp
 
 ## Troubleshooting
 
-| Observation | Likely cause | Action |
-| --- | --- | --- |
-| Samplesheet validation fails | Missing header, whitespace in sample name or file path, incorrect FASTQ extension, or nonexistent file | Compare the sheet with the example above. Use absolute paths and confirm each file with `ls -lh /path/to/file.fastq.gz`. |
-| Container pull or authorization fails | No network access, unavailable registry, or missing permission for a configured image | Confirm network access and that Docker, Apptainer, or Singularity can reach the required registry. Request authorized registry access from the image owner; do not substitute unreviewed images. |
-| Task is killed or reports insufficient memory or CPUs | Local runtime resources are lower than a process request | Close competing workloads, increase resources available to the container runtime, or apply conservative Nextflow limits such as `--max_cpus 4 --max_memory '16.GB'`. Limits can reduce requests but cannot increase a process beyond its configured needs. |
-| `IRMA/` has no result for an assigned sample | The assigned organism is not mapped to a supported IRMA module or assembly failed | Inspect `assign_organisms/` and `.nextflow.log`. This preset supports RSV, SARS-CoV-2, HMPV, and ADV assemblies; review unsupported assignments separately. |
-| Results are incomplete after interruption | A transient task, storage, network, or runtime failure stopped the run | Correct the underlying issue, retain the work and output directories, and repeat the exact launch command with `-resume`. |
-| Results differ from a prior run | Inputs, workflow release, preset, container image, or runtime environment changed | Compare `pipeline_info/params_*.json`, `nf_core_pipeline_software_mqc_versions.yml`, `samplesheet.valid.csv`, and the recorded Git tag before interpreting a biological difference. |
-| `--classify` fails in a multipathogen run | Current classifier requires a supported single value for `--organism` | Omit `--classify` for the multipathogen preset. Use the classifier only for supported single-organism runs until multipathogen classification is implemented and validated. |
+| Observation                                           | Likely cause                                                                                           | Action                                                                                                                                                                                                                                                     |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Samplesheet validation fails                          | Missing header, whitespace in sample name or file path, incorrect FASTQ extension, or nonexistent file | Compare the sheet with the example above. Use absolute paths and confirm each file with `ls -lh /path/to/file.fastq.gz`.                                                                                                                                   |
+| Container pull or authorization fails                 | No network access, unavailable registry, or missing permission for a configured image                  | Confirm network access and that Docker, Apptainer, or Singularity can reach the required registry. Request authorized registry access from the image owner; do not substitute unreviewed images.                                                           |
+| Task is killed or reports insufficient memory or CPUs | Local runtime resources are lower than a process request                                               | Close competing workloads, increase resources available to the container runtime, or apply conservative Nextflow limits such as `--max_cpus 4 --max_memory '16.GB'`. Limits can reduce requests but cannot increase a process beyond its configured needs. |
+| `IRMA/` has no result for an assigned sample          | The assigned organism is not mapped to a supported IRMA module or assembly failed                      | Inspect `assign_organisms/` and `.nextflow.log`. This preset supports RSV, SARS-CoV-2, HMPV, and ADV assemblies; review unsupported assignments separately.                                                                                                |
+| Results are incomplete after interruption             | A transient task, storage, network, or runtime failure stopped the run                                 | Correct the underlying issue, retain the work and output directories, and repeat the exact launch command with `-resume`.                                                                                                                                  |
+| Results differ from a prior run                       | Inputs, workflow release, preset, container image, or runtime environment changed                      | Compare `pipeline_info/params_*.json`, `nf_core_pipeline_software_mqc_versions.yml`, `samplesheet.valid.csv`, and the recorded Git tag before interpreting a biological difference.                                                                        |
+| `--classify` fails in a multipathogen run             | Current classifier requires a supported single value for `--organism`                                  | Omit `--classify` for the multipathogen preset. Use the classifier only for supported single-organism runs until multipathogen classification is implemented and validated.                                                                                |
 
 For unresolved failures, retain the full terminal error, `.nextflow.log`, `pipeline_info/execution_report_*.html`, `pipeline_info/execution_trace_*.txt`, the command used, and the workflow tag when requesting support. Do not share identifiable data or credentials in support requests.
 

@@ -108,4 +108,9 @@ process MINIQC_COVERAGE {
             '</script>'
     } > miniqc_coverage_mqc.html
     """
+
+    stub:
+    """
+    touch miniqc_coverage_mqc.html
+    """
 }

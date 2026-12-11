@@ -5,7 +5,7 @@ process KRAKEN2_BATCH {
     conda "${moduleDir}/environment.yml"
 
     // StaPH-B container contains the RefSeq Viral DB. It's a little on the large side for what we need.
-    // Could also consider a human containing db to get that info out of here, but then we'd probably need a 
+    // Could also consider a human containing db to get that info out of here, but then we'd probably need a
     container "quay.io/staphb/kraken2:2.1.6-viral-20250402"
 
     input:
@@ -25,7 +25,7 @@ process KRAKEN2_BATCH {
 
     script:
 
-    
+
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "BATCH"
     def readclassification_option = save_reads_assignment ? "--output ${prefix}.kraken2.classifiedreads.txt" : "--output /dev/null"
@@ -56,13 +56,13 @@ process KRAKEN2_BATCH {
     def pct_hash   = mkPairs('pct')
     def raw_hash   = mkPairs('raw')
 
-    
+
 
     """
     db=$db
     # localdb=\$(mktemp -d)
     # cp -r $db  \$localdb && db=\$localdb
-    
+
     echo "Classifyng ${n} samples in a batch kraken2 run..."
 
 
@@ -79,10 +79,10 @@ process KRAKEN2_BATCH {
     r2=(${r2s_bash})
 
     # Run Kraken on all these
-    #TODO would have probably been good to benchmark the performance of running in parallel instead of serially. 
+    #TODO would have probably been good to benchmark the performance of running in parallel instead of serially.
     #     I had thought initially it would be faster to run on the same node and avoid several db loads
-    #TODO Is it faster to run fewer threads but use gnu parallel to parallelize on a node? 
-    for ((i=0; i<${n}; i++)); do 
+    #TODO Is it faster to run fewer threads but use gnu parallel to parallelize on a node?
+    for ((i=0; i<${n}; i++)); do
 
         kraken2 \\
             --db \$db \\
@@ -97,7 +97,7 @@ process KRAKEN2_BATCH {
     done
 
     # PROCESS REPORTS
-    for ((i=0; i<${n}; i++)); do 
+    for ((i=0; i<${n}; i++)); do
         ls  \${ids[\$i]}.kraken2.report.txt
     done
 
@@ -141,26 +141,22 @@ process KRAKEN2_BATCH {
     """
 
     stub:
-    //TODO: see if the stub works
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "BATCH"
-    def paired       = meta.single_end ? "" : "--paired"
-    def readclassification_option = save_reads_assignment ? "--output ${prefix}.kraken2.classifiedreads.txt" : "--output /dev/null"
+    // ASSIGN_ORGANISMS sets meta.orgs from assignments.tsv; an empty file stops samples before SEQTK/IRMA.
+    // Alternate all organisms (multi-org branch, includes SARS-CoV-2 for the simulated IRMA failure)
+    // and one organism (single-org branch) per sample.
+    def all_orgs = taxaCfg.keySet().join(',')
+    def one_org = taxaCfg.keySet().first()
+    def stub_rows = samples.withIndex().collect { s, i -> "${s[0].id}\\t${i % 2 ? one_org : all_orgs}" }.join('\\n')
 
     """
     touch ${prefix}.kraken2.report.txt
-    if [ "$save_output_fastqs" == "true" ]; then
-        touch $classified
-        touch $unclassified
-    fi
-    if [ "$save_reads_assignment" == "true" ]; then
-        touch ${prefix}.kraken2.classifiedreads.txt
-    fi
+    printf '${stub_rows}\\n' > assignments.tsv
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
         kraken2: \$(echo \$(kraken2 --version 2>&1) | sed 's/^.*Kraken version //; s/ .*\$//')
-        pigz: \$( pigz --version 2>&1 | sed 's/pigz //g' )
     END_VERSIONS
     """
 

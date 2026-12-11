@@ -7,7 +7,7 @@ include {IRMA_ASSEMBLE                  } from "$projectDir/modules/local/irma/a
 include {FASTP; FASTP as FASTP_TRIM_30  } from "$projectDir/modules/nf-core/fastp/main"
 include {BBDUK_TRIM                     } from "$projectDir/subworkflows/local/bbduk_trim"
 include {AMPLICOV                       } from "$projectDir/modules/local/amplicov/amplicov"
-include {SAMTOOLS_SORT          	} from "$projectDir/modules/nf-core/samtools/sort/main"
+include {PROCESS_BAMS                   } from "$projectDir/subworkflows/local/process_bams"
 
 workflow PACBIO_MVA {
 
@@ -22,13 +22,15 @@ workflow PACBIO_MVA {
     // Account for files that may be only present in the assets directory
     def primer_fasta = ''
     def primer_bedpe = ''
+    def ch_fastp_json = Channel.empty()
 
     if (params.amplificationtype == 'molloop') {
 
         FASTP_TRIM_30(samplesheet,[],false,false,false)
         ch_versions = ch_versions.mix(FASTP_TRIM_30.out.versions.first())
-        ch_multiqc_files = ch_multiqc_files.mix(FASTP_TRIM_30.out.json).collect{it[1]}
+        ch_multiqc_files = ch_multiqc_files.mix(FASTP_TRIM_30.out.json.collect{it[1]})
         ch_trimmedreads = FASTP_TRIM_30.out.reads
+        ch_fastp_json = FASTP_TRIM_30.out.json
 
     } else {
 
@@ -53,8 +55,9 @@ workflow PACBIO_MVA {
 
         FASTP(samplesheet,[],false,false,false)
         ch_versions = ch_versions.mix(FASTP.out.versions.first())
-        ch_multiqc_files = ch_multiqc_files.mix(FASTP.out.json).collect{it[1]}
+        ch_multiqc_files = ch_multiqc_files.mix(FASTP.out.json.collect{it[1]})
         ch_trimmedreads = FASTP.out.reads
+        ch_fastp_json = FASTP.out.json
 
         BBDUK_TRIM(ch_trimmedreads, primer_fasta)
         ch_versions = ch_versions.mix(BBDUK_TRIM.out.versions.first())
@@ -96,11 +99,12 @@ workflow PACBIO_MVA {
     bam_filtered = bam
     consensus_filter = consensus
 
-    SAMTOOLS_SORT(bam_filtered)
-    ch_versions = ch_versions.mix(SAMTOOLS_SORT.out.versions.first())
+    // Pull, sort, and index the F1 BAM files
+    PROCESS_BAMS(bam_filtered)
+    ch_versions = ch_versions.mix(PROCESS_BAMS.out.versions.first())
 
     //Amplicov step
-      ch_amplicov = Channel.empty()
+    ch_amplicov = Channel.empty()
     if (params.primer_bedpe) {
         AMPLICOV(PROCESS_BAMS.out.bam, irma_type_filtered, primer_bedpe)
         ch_amplicov = AMPLICOV.out.coverage
@@ -117,5 +121,6 @@ workflow PACBIO_MVA {
     irma_dir = IRMA_ASSEMBLE.out.dir
     amplicon_cov = ch_amplicov
     bam = IRMA_ASSEMBLE.out.bam
+    fastp_json = ch_fastp_json
 
 }

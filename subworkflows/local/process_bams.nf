@@ -8,7 +8,7 @@ workflow PROCESS_BAMS {
 
     take:
     bam_unsorted
-    
+
 
     main:
     // ch_multiqc_files  = Channel.empty()
@@ -17,7 +17,7 @@ workflow PROCESS_BAMS {
     SAMTOOLS_SORT(bam_unsorted, ['',[]])
     // ch_multiqc_files = ch_multiqc_files.mix(SAMTOOLS_SORT.out.log.collect{it[1]})
     ch_versions = ch_versions.mix(SAMTOOLS_SORT.out.versions.first())
-    
+
     SAMTOOLS_INDEX(SAMTOOLS_SORT.out.bam)
     // ch_multiqc_files = ch_multiqc_files.mix(SAMTOOLS_INDEX.out.log.collect{it[1]})
     ch_versions = ch_versions.mix(SAMTOOLS_INDEX.out.versions.first())

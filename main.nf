@@ -144,18 +144,18 @@ workflow CDCGOV_MVA {
         --organism is required unless --multiorg is enabled.
 
         Either:
-          • supply --organism <name>
-          • OR run with --multiorg
+            • supply --organism <name>
+            • OR run with --multiorg
         """
     }
 
     // I think for the multipathogen test, we should check the reads up front then add a piece of metadata to the samplesheet
-    
+
     if ( params.multiorg) {
-        def ss_dedup = samplesheet.map{ meta, reads -> 
-                                    [ meta + [organism: 'multipathogen'], 
+        def ss_dedup = samplesheet.map{ meta, reads ->
+                                    [ meta + [organism: 'multipathogen'],
                                     reads.unique() ]  // It may better to do this in the utils_nfcore_mva_pipeline. Not sure but noting here
-                                  }.unique()
+                                }.unique()
         ASSIGN_ORGANISMS(ss_dedup)
         ss_with_org = ASSIGN_ORGANISMS.out.assignments
         ch_versions = ch_versions.mix(ASSIGN_ORGANISMS.out.versions.first())
@@ -164,7 +164,7 @@ workflow CDCGOV_MVA {
     } else {
         ss_with_org = samplesheet.map{ meta, reads -> [ meta + [orgs: [params.organism ?: meta.organism] ], reads ]}
     }
-    
+
     //
     // MODULE: Run FastQC
     //
@@ -286,7 +286,7 @@ workflow CDCGOV_MVA {
     }
 
     // used to populate some files to identify where the data lives
-    def absoluteOutdir = file(params.outdir).toAbsolutePath() 
+    def absoluteOutdir = file(params.outdir).toAbsolutePath()
 
     if (params.hadoop) {
         ch_inputloc = Channel.fromPath(params.input)
@@ -304,27 +304,27 @@ workflow CDCGOV_MVA {
             tuple(key, cov)
         }
 
-        def hadoop_input = irma_keyed 
+        def hadoop_input = irma_keyed
             .join(amplicov_keyed, by: 0, remainder: true)
             .map { key, meta, dir, cov ->
                 tuple(meta, dir, cov ?: [])
             }
-        
+
         HADOOP_PROCESS(hadoop_input, absoluteOutdir)
         def modfiles = HADOOP_PROCESS.out.files.collect() // All the files will go into the concat module
-        
-        // This should collect all the different types of organism-specific language in the filenames, 
+
+        // This should collect all the different types of organism-specific language in the filenames,
         // e.g. "RSV," "RSV_AD," "SARS-CoV-2"--IRMA uses module names and also ctype names for different files
         def filestems = ch_virustype_norm
             .map { meta, irma_type -> irma_type ? [meta.org ?: ''] + [irma_type] : null }
             .filter { it != null }
             .flatten()
-            .unique()  
-            .collect()                 
+            .unique()
+            .collect()
             .map{ list -> list.findAll { it } .sort{ a, b -> b.size() <=> a.size() } } //filter nulls, then sort by length; important for prioritizing longer matches
-            .map{ it.join(' ') } 
+            .map{ it.join(' ') }
             .ifEmpty { ['SARS-CoV-2', 'RSV_AD', 'RSV_BD', 'RSV'] }
-        
+
         // This should get all the runids here (i currenly only expect one) multiples get sep by '-'
         def fileprefix = irma_dir_norm
                     .map{ meta, dir -> meta.runid}
@@ -333,7 +333,7 @@ workflow CDCGOV_MVA {
                     .map{ it.sort().join('-') }
                     .ifEmpty { ['HADOOP'] }
         HADOOP_CONCAT(modfiles, filestems, fileprefix)
-        
+
     }
     //
     // Collate and save software versions

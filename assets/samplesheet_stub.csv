@@ -1,0 +1,3 @@
+sample,fastq_1,fastq_2
+STUB_SAMPLE_1,assets/stub_R1.fastq.gz,assets/stub_R2.fastq.gz
+STUB_SAMPLE_2,assets/stub_R1.fastq.gz,assets/stub_R2.fastq.gz

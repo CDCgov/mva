@@ -1,7 +1,7 @@
 # MVA Usage: Single-Virus Overlapping-Amplicon Analysis
 
 - **Workflow:** [cdcgov/mva](https://github.com/cdcgov/mva)
-- **Repository release used in this guide:** `v2.4.0` 
+- **Repository release used in this guide:** `v2.5.0`
 - **Applies to:** Paired-end Illumina reads generated with a validated single-virus overlapping-amplicon assay
 - **Example assay:** SARS-CoV-2 ARTIC v5.3.2
 - **Status:** Local-use guidance; laboratories must validate the workflow within their own quality system before operational use.
@@ -50,11 +50,11 @@ singularity --version
 
 ## Prepare the workflow
 
-Clone the approved tagged release so the selected assay preset and primer files are available locally. This guide uses the `v2.4.0` release; use a release approved and validated by your laboratory for each analysis.
+Clone the approved tagged release so the selected assay preset and primer files are available locally. This guide uses the `v2.5.0` release; use a release approved and validated by your laboratory for each analysis.
 
 ```bash
-git clone --branch v2.4.0 --depth 1 https://github.com/cdcgov/mva.git "$HOME/mva-v2.4.0"
-cd "$HOME/mva-v2.4.0"
+git clone --branch v2.5.0 --depth 1 https://github.com/cdcgov/mva.git "$HOME/mva-v2.5.0"
+cd "$HOME/mva-v2.5.0"
 ```
 
 Record the pipeline release and commit reported by Nextflow in the analysis record.
@@ -79,7 +79,7 @@ Include the controls required by the laboratory protocol. The selected preset su
 Before running production data, validate your setup with test data. A template test samplesheet is provided in the repository root as `test-samplesheet.csv`. Update the FASTQ file paths to point to your test dataset. From the workflow checkout directory, copy and run:
 
 ```bash
-cd $HOME/mva-v2.4.0
+cd $HOME/mva-v2.5.0
 
 nextflow run main.nf \
     -profile docker \
@@ -100,9 +100,9 @@ From the workflow checkout, set locations for the samplesheet, selected assay pr
 The following command is an example for the bundled SARS-CoV-2 ARTIC v5.3.2 preset:
 
 ```bash
-nextflow run /absolute/path/to/mva-v2.4.0/main.nf \
+nextflow run /absolute/path/to/mva-v2.5.0/main.nf \
     -profile docker \
-    -params-file /absolute/path/to/mva-v2.4.0/assets/presets/ilmn-sc2-artic-v5.3.2.yml \
+    -params-file /absolute/path/to/mva-v2.5.0/assets/presets/ilmn-sc2-artic-v5.3.2.yml \
     --input /absolute/path/to/artic-samplesheet.csv \
     --outdir /absolute/path/to/results/RUN01_artic \
     -resume
@@ -138,17 +138,17 @@ Begin with the control samples, then review each specimen in the context of read
 
 All locations below are relative to the `--outdir` value.
 
-| Location | Use in review |
-| --- | --- |
-| `multiqc/multiqc_report.html` | Project-level review of read, trimming, miniQC, and available pipeline QC metrics. |
-| `fastqc/` | Per-FASTQ raw-read reports. These describe untrimmed reads, so adapter or low-quality warnings should be interpreted as pre-trimming observations. |
-| `IRMA/` | Per-sample IRMA directories, including amended consensus FASTA files, coverage tables, and minor-allele tables. |
-| `samtools/` | BAM and BAM index files (`.bam`, `.bam.bai`) containing the initial reference alignment. Use these for read-level visualization, coverage inspection, and troubleshooting anomalies in the assembly. Compatible with samtools and most alignment viewers. |
-| `Amplicov/` | Amplicon-coverage text and HTML reports for assembled targets. Produced when the selected preset configures a primer BEDPE file; the ARTIC example does. |
-| `pipeline_info/params_*.json` | Exact parameter values used for the run. |
-| `pipeline_info/nf_core_pipeline_software_mqc_versions.yml` | Software-version provenance. |
-| `pipeline_info/samplesheet.valid.csv` | The samplesheet validated by the workflow. |
-| `pipeline_info/execution_report_*.html`, `execution_trace_*.txt`, and related files | Runtime, resource-use, and troubleshooting records. |
+| Location                                                                            | Use in review                                                                                                                                                                                                                                             |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `multiqc/multiqc_report.html`                                                       | Project-level review of read, trimming, miniQC, and available pipeline QC metrics.                                                                                                                                                                        |
+| `fastqc/`                                                                           | Per-FASTQ raw-read reports. These describe untrimmed reads, so adapter or low-quality warnings should be interpreted as pre-trimming observations.                                                                                                        |
+| `IRMA/`                                                                             | Per-sample IRMA directories, including amended consensus FASTA files, coverage tables, and minor-allele tables.                                                                                                                                           |
+| `samtools/`                                                                         | BAM and BAM index files (`.bam`, `.bam.bai`) containing the initial reference alignment. Use these for read-level visualization, coverage inspection, and troubleshooting anomalies in the assembly. Compatible with samtools and most alignment viewers. |
+| `Amplicov/`                                                                         | Amplicon-coverage text and HTML reports for assembled targets. Produced when the selected preset configures a primer BEDPE file; the ARTIC example does.                                                                                                  |
+| `pipeline_info/params_*.json`                                                       | Exact parameter values used for the run.                                                                                                                                                                                                                  |
+| `pipeline_info/nf_core_pipeline_software_mqc_versions.yml`                          | Software-version provenance.                                                                                                                                                                                                                              |
+| `pipeline_info/samplesheet.valid.csv`                                               | The samplesheet validated by the workflow.                                                                                                                                                                                                                |
+| `pipeline_info/execution_report_*.html`, `execution_trace_*.txt`, and related files | Runtime, resource-use, and troubleshooting records.                                                                                                                                                                                                       |
 
 The MultiQC report includes miniQC Genome Length and coverage sections. miniQC status is based only on genome representation against the canonical reference; use read counts, mapped-read percentage, and coverage as supporting context. See the [output guide](output.md#miniqc) for detailed status and plot interpretation.
 
@@ -176,9 +176,9 @@ The `--hadoop` parameter enables the creation of convenient combined tables that
 To enable combined IRMA tables, add `--hadoop true` to your command:
 
 ```bash
-nextflow run /absolute/path/to/mva-v2.4.0/main.nf \
+nextflow run /absolute/path/to/mva-v2.5.0/main.nf \
     -profile docker \
-    -params-file /absolute/path/to/mva-v2.4.0/assets/presets/ilmn-sc2-artic-v5.3.2.yml \
+    -params-file /absolute/path/to/mva-v2.5.0/assets/presets/ilmn-sc2-artic-v5.3.2.yml \
     --input /absolute/path/to/artic-samplesheet.csv \
     --outdir /absolute/path/to/results/RUN01_artic \
     --hadoop true \
@@ -189,13 +189,13 @@ When enabled, review the combined tables under `--outdir` alongside the per-samp
 
 ## Troubleshooting
 
-| Observation | Likely cause | Action |
-| --- | --- | --- |
-| Samplesheet validation fails | Missing header, whitespace in sample name or file path, incorrect FASTQ extension, or nonexistent file | Compare the sheet with the example above. Use absolute paths and confirm each file with `ls -lh /path/to/file.fastq.gz`. |
-| Container pull or authorization fails | No network access, unavailable registry, or missing permission for a configured image | Confirm network access and that Docker, Apptainer, or Singularity can reach the required registry. Request authorized registry access from the image owner; do not substitute unreviewed images. |
-| `Amplicov/` is absent | The selected preset does not configure a primer BEDPE file, the BEDPE path is unavailable, or no valid assembly BAM and IRMA type were produced | Confirm the selected preset and inspect IRMA task outputs and `.nextflow.log`. |
-| Results are incomplete after interruption | A transient task, storage, network, or runtime failure stopped the run | Correct the underlying issue, retain the work and output directories, and repeat the exact launch command with `-resume`. |
-| Results differ from a prior run | Inputs, workflow release, preset, container image, or runtime environment changed | Compare `pipeline_info/params_*.json`, `nf_core_pipeline_software_mqc_versions.yml`, `samplesheet.valid.csv`, and the recorded Git tag before interpreting a biological difference. |
+| Observation                               | Likely cause                                                                                                                                    | Action                                                                                                                                                                                           |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Samplesheet validation fails              | Missing header, whitespace in sample name or file path, incorrect FASTQ extension, or nonexistent file                                          | Compare the sheet with the example above. Use absolute paths and confirm each file with `ls -lh /path/to/file.fastq.gz`.                                                                         |
+| Container pull or authorization fails     | No network access, unavailable registry, or missing permission for a configured image                                                           | Confirm network access and that Docker, Apptainer, or Singularity can reach the required registry. Request authorized registry access from the image owner; do not substitute unreviewed images. |
+| `Amplicov/` is absent                     | The selected preset does not configure a primer BEDPE file, the BEDPE path is unavailable, or no valid assembly BAM and IRMA type were produced | Confirm the selected preset and inspect IRMA task outputs and `.nextflow.log`.                                                                                                                   |
+| Results are incomplete after interruption | A transient task, storage, network, or runtime failure stopped the run                                                                          | Correct the underlying issue, retain the work and output directories, and repeat the exact launch command with `-resume`.                                                                        |
+| Results differ from a prior run           | Inputs, workflow release, preset, container image, or runtime environment changed                                                               | Compare `pipeline_info/params_*.json`, `nf_core_pipeline_software_mqc_versions.yml`, `samplesheet.valid.csv`, and the recorded Git tag before interpreting a biological difference.              |
 
 For unresolved failures, retain the full terminal error, `.nextflow.log`, `pipeline_info/execution_report_*.html`, `pipeline_info/execution_trace_*.txt`, the command used, and the workflow tag when requesting support. Do not share identifiable data or credentials in support requests.
 

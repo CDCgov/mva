@@ -11,14 +11,14 @@ process HADOOP_PROCESS {
         'https://depot.galaxyproject.org/singularity/seqtk:1.4--he4a0461_1' :
         'biocontainers/seqtk:1.4--he4a0461_1' }"
 
-    
+
     input:
     tuple val(meta), path(irma_dir), path(amplicon_cov)
     val(absoluteOutdir)
 
     output:
     path('*_modified/*'), emit: files
-    
+
     when:
     task.ext.when == null || task.ext.when
 
@@ -28,14 +28,14 @@ process HADOOP_PROCESS {
 
     // File types that we can process with a simple append operation
     def appendonly =  '-coverage.pad.txt -insertions.txt -allAlleles.txt -coverage.txt -coverage.a2m.txt -deletions.txt -variants.txt'
-    
+
     // Common headers and data we will use in append
     def newhead = "organism machine runid sample clarityid csid cuid artifactid"
     def newdata = "${meta.org} ${meta.machine} ${meta.runid} ${meta.id} ${meta.clarityid} ${meta.csid} ${meta.cuid} ${meta.artifactid}"
 
     // Keys we want to caputure from the IRMA runinfo file
     def runinfo_cols = "organism machine runid folder_uri program_name program_version last_git_commit_hash sample paired_end_reads data module_name module_param_call parameter_file_name parameter_file_version match_last_program align_last_program sort_last_program align_last_deletion_type assemble_last_program match_programs sort_programs align_programs deletion_types blat_identity minimum_blat_match_length profiles do_not_merge_read_pairs starting_reference grid_acceleration_on grid_optional_path working_directory alternative_frequency alternative_count skip_reference_elongation read_statistic minimum_statistic_quality minimum_read_length adapter_trim_read_motif adapter_allow_one_mismatch enforce_clipped_length interval_significance_level maximum_read_gathering_rounds read_fasta_input minimum_read_patterns minimum_read_patterns_residual minimum_reads minimum_reads_residual match_to_altmatch_ratio minimum_insertion_edit_threshold minimum_deletion_edit_threshold minimum_insertion_edit_depth minimum_deletion_edit_depth silence_complex_indels_for_editing minimum_frequency_for_mixed_consensus_call minimum_consensus_support minimum_consensus_average_quality minimum_amplicon_dropout_edge_depth auto_adjust_minimum_variant_frequency minimum_deletion_variant_frequency minimum_insertion_variant_frequency minimum_variant_frequency minimum_variant_count minimum_variant_average_quality minimum_variant_depth minimum_confidence_not_sequencer_error merge_secondary_data do_secondary_assembly final_assembly_to_reference_seed packaged_final_fastq use_irma_core"
-    
+
     absoluteOutdir = "file://" + absoluteOutdir
 
     """
@@ -50,12 +50,12 @@ process HADOOP_PROCESS {
     mkdir -p -- "\$dir"
     newhead2=\$(echo ${newhead} | sed 's/ /\t/g' )
     newdata2=\$(echo ${newdata} | sed 's/ /\t/g' | sed 's/null/\\N/g')
-    
+
     # Cache irma_dir file listing once to avoid one find-traversal per stem
     irma_filelist=\$(find -L "$irma_dir" -type f)
 
     list=(${appendonly})
-    for stem in \${list[@]}; do 
+    for stem in \${list[@]}; do
         file=\$(echo "\$irma_filelist" | grep -Fe "\$stem" | head -n1 || true)
         [[ -z "\$file" ]] && echo "\$stem not found" && continue
         outfile="${meta.id}_${meta.org}_${meta.library}\${stem}" #stems all have to have a sep (-/_)
@@ -85,10 +85,10 @@ process HADOOP_PROCESS {
     ##### Sequence ############################################################
     nt_id() {
         local seq="\${1:-}"
-        
+
         # Convert to uppercase and remove invalid chars
         seq=\$(echo "\$seq" | tr '[:lower:]' '[:upper:]' | tr -d ' :.~-')
-        
+
         if [ -n "\$seq" ]; then
             local hash=\$(echo -n "\$seq" | sha1sum | cut -d' ' -f1)
             echo "\$hash"
@@ -107,10 +107,10 @@ process HADOOP_PROCESS {
             file=\$(find -L "$irma_dir/amended_consensus" -name "*.fa" | head -n1)
         fi
     fi
-    outfile="${meta.id}_${meta.org}_${meta.library}-cdc_production.csv" 
-    # make into a id_org.txt file 
+    outfile="${meta.id}_${meta.org}_${meta.library}-cdc_production.csv"
+    # make into a id_org.txt file
     if [[ -n "\$file" && -f "\$file" ]]; then
-        echo -e "\${newhead2}\tnt_id\tsequence\tfolder_uri" | tr \$'\t' ',' > \$dir/\$outfile   
+        echo -e "\${newhead2}\tnt_id\tsequence\tfolder_uri" | tr \$'\t' ',' > \$dir/\$outfile
         seqtk seq -A "\$file" | paste - -|sed 's/^>//'  | while read line; do
             name=\$(cut -f1 <<< \$line)
             sequence=\$(cut -f2 <<< \$line)
@@ -128,7 +128,7 @@ process HADOOP_PROCESS {
     ## READ_COUNTS.txt ########################################################
     stem="READ_COUNTS.txt"
     file=\$(echo "\$irma_filelist" | grep -F -- "\$stem" | head -n1)
-    outfile="${meta.id}_${meta.org}_${meta.library}-read_counts.txt" 
+    outfile="${meta.id}_${meta.org}_${meta.library}-read_counts.txt"
     if [[ -n "\$file" && -f "\$file" ]]; then
         # Single awk pass over READ_COUNTS (replaces 3 separate awk subshells)
         read -r total_reads reads_passed_qc reads_matching_ref < <(awk '
@@ -155,7 +155,7 @@ process HADOOP_PROCESS {
     stem="run_info.txt"
     file=\$(echo "\$irma_filelist" | grep -F -- "\$stem" | head -n1 || true)
     declare -A runinfo
-    outfile="${meta.id}_${meta.org}_${meta.library}-cdc_config.txt" 
+    outfile="${meta.id}_${meta.org}_${meta.library}-cdc_config.txt"
 
     # Read the file in as key:value pairs--but use the first and last cols
     if [[ -n "\$file" && -f "\$file" ]]; then

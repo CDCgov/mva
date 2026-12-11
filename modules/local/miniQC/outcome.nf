@@ -41,4 +41,11 @@ process MINIQC_OUTCOME {
         printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' '${sampleLabel}' '${assemblySelection}' 'N/A' 'N/A' 'N/A' 'N/A' 'N/A' 'N/A' 'N/A' 'N/A' '${qc_status}' '${status_detail}'
     } > miniqc_${outputStem}_genome_length_mqc.tsv
     """
+
+    stub:
+    def outputStem = "${meta.id}_${meta.org ?: 'unassigned'}".replaceAll(/[^A-Za-z0-9_.-]/, '_')
+
+    """
+    touch miniqc_${outputStem}_genome_length_mqc.tsv
+    """
 }

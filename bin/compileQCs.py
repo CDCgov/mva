@@ -58,7 +58,7 @@ def get_nextclade_dataset_tag(dataset_dir):
         return pathogen_data.get('version', {}).get('tag', 'NA')
     except (FileNotFoundError, json.JSONDecodeError):
         return 'NA'
-        
+
 #parse versions.yml to find nextclade version based on consistent regex pattern
 def get_nextclade_version(versions_file):
     if not versions_file:
@@ -84,13 +84,13 @@ def readParse(jsonFile):
         df = pd.json_normalize(data['errors']).T
         return df.loc[["seqName", "errors"]]
 
-    try: 
+    try:
         df = pd.json_normalize(data['results']).T
 
         query = ['seqName','refName','customNodeAttributes.Nextclade_pango','clade',
                 'totalNonACGTNs','nonACGTNs','qc.frameShifts.frameShifts','missing',
                 'deletions','alignmentScore', 'privateNucMutations.totalPrivateSubstitutions',
-                'privateNucMutations.totalPrivateDeletions', 'privateNucMutations.unlabeledSubstitutions', 
+                'privateNucMutations.totalPrivateDeletions', 'privateNucMutations.unlabeledSubstitutions',
                 'privateNucMutations.labeledSubstitutions', 'unknownAaRanges',
                 'qc.overallScore', 'qc.overallStatus', 'alignmentRange.begin', 'alignmentRange.end', 'coverage']
 
@@ -140,12 +140,17 @@ def readParse(jsonFile):
                 df.loc[field] = None
             query.append(field)
 
+        for field in ('aaSubstitutions', 'aaDeletions', 'aaInsertions'):
+            if field not in df.index:
+                df.loc[field] = None
+            query.append(field)
+
         exportdf = df.loc[query].copy()
-    except KeyError: 
+    except KeyError:
         df = pd.json_normalize(data['errors']).T
         query= ["seqName","errors"]
         errors = df.loc[query]
-        return errors 
+        return errors
 
     def process_deletion_ranges(deletion_data):
         """
@@ -441,6 +446,45 @@ def readParse(jsonFile):
     alignment_length = align_end - align_begin
     exportdf = pd.concat([exportdf, pd.DataFrame([alignment_length], index=['alignment_length'])])
 
+    #get all nextclade amino acid substitutions, deletions, and insertions
+    def process_aa_changes(data, kind):
+        """
+        Convert Nextclade amino acid change lists into 'CDS:...' strings.
+        Nextclade pos is 0-based, so +1 for conventional numbering.
+          substitution: {'cdsName':'F','pos':210,'refAa':'S','qryAa':'N'} -> 'F:S211N'
+          deletion:     {'cdsName':'G','pos':99,'refAa':'S'}              -> 'G:S100-'
+          insertion:    {'cdsName':'G','pos':99,'ins':'AA'}               -> 'G:100:AA'
+        Returns 'none' for an empty list and 'NA' if the field is missing.
+        """
+        if not isinstance(data, list):
+            return 'NA'
+        required = {'substitution': ('cdsName', 'pos', 'refAa', 'qryAa'),
+                    'deletion':     ('cdsName', 'pos', 'refAa'),
+                    'insertion':    ('cdsName', 'pos', 'ins')}[kind]
+        results = []
+        for entry in data:
+            if not (isinstance(entry, dict) and all(k in entry for k in required)):
+                print(f"Warning: skipping malformed aa {kind} entry: {entry}", file=sys.stderr)
+                continue
+            cds, pos = entry['cdsName'], entry['pos'] + 1
+            if kind == 'substitution':
+                results.append(f"{cds}:{entry['refAa']}{pos}{entry['qryAa']}")
+            elif kind == 'deletion':
+                results.append(f"{cds}:{entry['refAa']}{pos}-")
+            else:
+                results.append(f"{cds}:{pos}:{entry['ins']}")
+        return ','.join(results) if results else 'none'
+
+    exportdf = pd.concat([
+        exportdf,
+        pd.DataFrame([process_aa_changes(exportdf.at['aaSubstitutions', 0], 'substitution')],
+                     index=['aa_substitutions_all']),
+        pd.DataFrame([process_aa_changes(exportdf.at['aaDeletions', 0], 'deletion')],
+                     index=['aa_deletions_all']),
+        pd.DataFrame([process_aa_changes(exportdf.at['aaInsertions', 0], 'insertion')],
+                     index=['aa_insertions_all']),
+    ])
+
     if args.organism == 'RSV' and args.gff:
         def get_F_and_G_info(gff3_file):
             """
@@ -698,7 +742,7 @@ def pangolinParse(csvFile):
         index=["pangolin_lineage", "pangolin_data_version", "pangolin_version",
                "pangolin_qc_status", "pangolin_qc_notes", "pangolin_note"],
     )
-    
+
     return pango_df
 
 def bamParse(bamFile):
@@ -1051,6 +1095,9 @@ descript_dict = {'seqName':'sample_id', 'Organism':'organism_detected', 'refName
                 'frameshifts_in_genes_of_interest_x':'frameshifts_in_genes_of_interest_val',
                 'ambiguous_AA_in_genes_of_interest_x': 'ambiguous_amino_acids_in_genes_of_interest_val',
                 'consecutive_ambiguous_AA_in_genes_of_interest_x': 'consecutive_ambiguous_amino_acids_in_genes_of_interest_val',
+                'aa_substitutions_all': 'aa_substitutions_all',
+                'aa_deletions_all': 'aa_deletions_all',
+                'aa_insertions_all': 'aa_insertions_all',
                 'Omnibus_pf': 'outcome',
                 'MedianDepth_x':'median_depth_val',
                 'minorAboveThreshold_x':'minor_alleles_above_threshold_val',
@@ -1094,9 +1141,9 @@ descript_dict = {'seqName':'sample_id', 'Organism':'organism_detected', 'refName
                 'F_missing': 'missing_bases_F',
                 'alignment_length': 'alignment_length',
                 'total_raw_reads': 'total_raw_reads',
-                'ave_read_quality': 'average_read_quality', 
-                'reads_passing_qc': 'reads_passing_qc', 
-                'reads_mapped': 'reads_mapped', 
+                'ave_read_quality': 'average_read_quality',
+                'reads_passing_qc': 'reads_passing_qc',
+                'reads_mapped': 'reads_mapped',
                 'mapped_rate_pct': 'mapping_rate_pct',
                 'MeanDepth': 'mean_depth',
                 'Breadth_5X': 'breadth_of_coverage_5x_pct',
